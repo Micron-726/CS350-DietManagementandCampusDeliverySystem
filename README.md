@@ -4,11 +4,26 @@ Team 12 (CS350) demo app. Next.js 16 + Supabase (Auth, Postgres + PostGIS) + Dri
 The database schema follows the Team 12 SRS (2026-10-07). Requirement IDs (FR-xx, NFR-xx, …)
 are referenced in comments in `src/db/schema.ts`.
 
-## Integration build (`integration` branch)
+## Setup
 
-This branch puts every part together so each of us can check that our part works with the
-others. **It is a test build, not the final version.** Feedback goes to the owner of each part;
-fixes are made on your own branch and merged again later.
+The app uses the team's hosted Supabase project in Tokyo (`mgsnustjmswvuhanhofw`) for Auth,
+personal data, and the restaurant catalog. From `main`, install the dependencies and create the
+environment file on first setup:
+
+```bash
+npm ci
+cp -n .env.example .env.local
+```
+
+In `.env.local`, use the hosted URL and publishable key from `.env.example`. Replace
+`<db-password>` in the server-only `DATABASE_URL` with the team's URL-encoded database
+password. If you previously ran the Docker stack, replace all three local settings with the
+hosted values. Start or restart the app with `npm run dev` and open http://localhost:3000.
+
+Sign in on `/login` with a shared-project account. Students can sign up on `/signup` with an
+`@kaist.ac.kr` email. A store needs an account linked to its restaurant by an admin.
+
+## Integrated features
 
 | Part | Branch | Owner | Pages |
 |---|---|---|---|
@@ -16,47 +31,6 @@ fixes are made on your own branch and merged again later.
 | C+D. Restaurants, orders, store | `codex/restaurant-orders` | Ariaspect | `/restaurants`, `/bag`, `/orders`, `/store`, `/store/menu`, `/store/orders` |
 | B. Personal diet | `feature/personal-diet` | leven | `/` (rings), `/profile`, `/goals`, `/diary`, `/weight` |
 | E. Search and ranking | `feature/search-ranking` | Hamza | `/search`, `/search/results` |
-
-### Run it
-
-You need Node.js and **Docker Desktop** (running). The build uses a **local** database: the shared
-hosted project does not have these migrations yet, so don't point it at the shared DB.
-
-```bash
-git fetch origin
-git switch integration          # first time: git switch -c integration origin/integration
-npm install
-npm run db:start                # local Supabase in Docker (first run downloads images)
-```
-
-Create `.env.local` with the **Local stack** block from `.env.example`. The three values come from
-`npx supabase status`:
-
-| Variable | Value from `npx supabase status` |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | `API_URL` (http://127.0.0.1:54321) |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `PUBLISHABLE_KEY` (`sb_publishable_…`) |
-| `DATABASE_URL` | `DB_URL` (postgresql://postgres:postgres@127.0.0.1:54322/postgres) |
-
-```bash
-npm run db:reset                # all migrations + demo restaurants, menus and accounts
-npm run cafeteria:sync          # optional: today's KAIST cafeteria menus from kaist.ac.kr
-npm run dev                     # http://localhost:3000
-```
-
-`npm run db:reset` wipes the local data. Run it again any time to start over (then
-`cafeteria:sync` again for today's cafeteria menus).
-
-### Log in
-
-| Email | Password | Use it for |
-|---|---|---|
-| `student@kaist.ac.kr` | `student` | Student: diet, search, ordering |
-| `store@gmail.com` | `store` | Store that owns **W2 Bowl House** (takes demo orders) |
-| `byeollidalli@example.com` | `demo-store` | Store that owns **별리달리** (takes demo orders) |
-| `kaist-cafeteria@example.com` | `demo-cafeteria` | The five KAIST cafeterias (browse only) |
-
-To act as a student and a store at the same time, use a second browser or a private window.
 
 ### Things to try
 
@@ -72,10 +46,10 @@ To act as a student and a store at the same time, use a second browser or a priv
    today's goal. Or open 메뉴 찾기 and try the SRS example: 700 kcal, 30 g protein, ₩13,000
    (FR-19..27). Move a portion slider on a result card: calories, protein and price update
    (FR-28..31). 내 위치 사용 + a max distance limits by distance (IR-08).
-5. **Order.** From a result (메뉴 보고 주문하기) or 교내 식당 → W2 Bowl House or 별리달리 → pick a
+5. **Order.** From a result (메뉴 보고 주문하기) or 교내 식당 → a store that accepts orders → pick a
    menu and portions → 장바구니 → 모의 주문하기. Try the 거절 payment result too (FR-32..36).
 
-**Store** (second browser → `/login` → 가게 로그인 as `store@gmail.com`)
+**Store** (second browser → `/login` → 가게 로그인 with the account linked to that store)
 
 6. 주문 관리 → accept the student's order and move it through preparing and delivery.
    메뉴 관리 → edit a menu, its nutrition and portion options.
@@ -137,31 +111,21 @@ stacked on each other, so they came in without conflicts. `feature/search-rankin
 
 - App-wide "not medical advice" notice (OR-01) and help pages (SRS 2.6). For now the notice is only
   on the goal and search pages.
-- Applying the migrations to the shared hosted project (after merging to `main`).
 
-## Setup
+## Database development
 
-The team shares one hosted Supabase project (Tokyo, `mgsnustjmswvuhanhofw`). To work on the app
-you only need Node.js:
-
-```bash
-npm install
-cp .env.example .env.local  # fill in the publishable key and the DB password (ask a teammate)
-npm run dev                 # http://localhost:3000
-```
-
-Log in on `/login` (student or store). Students sign up on `/signup` with an `@kaist.ac.kr`
-email. See [Accounts](#accounts) for the demo accounts and the helpers to get the current user.
-
-### Local stack (for schema changes)
+### Optional local stack for schema changes
 
 Test migrations on a local database before they reach the shared one. Requires Docker.
 
 ```bash
 npm run db:start            # start local Supabase; prints URLs and keys
-# in .env.local, switch to the "Local stack" block from .env.example
 npm run db:reset            # apply migrations + load demo data (supabase/seed.sql)
 ```
+
+To run the app against this temporary database, use the API URL, publishable key and database
+URL printed by `npx supabase status` in `.env.local`. Restore the hosted settings and restart
+Next.js when you finish. The [demo accounts](#demo-accounts-local-stack) belong to the local seed.
 
 ### Applying migrations to the shared project
 
@@ -201,10 +165,10 @@ change goes through a migration.
 | `npm run db:reset` | **Wipe the local DB**, re-apply all migrations, load `supabase/seed.sql` |
 | `npm run db:generate` | Write a new migration from `src/db/schema.ts` (`drizzle-kit generate`) |
 | `npx drizzle-kit generate --custom --name=<name>` | Empty migration for hand-written SQL (extensions, triggers, functions) |
-| `npm run db:migrate` | Apply pending migrations without wiping data (`supabase migration up`) |
+| `npm run db:migrate` | Apply pending migrations to the local stack (`supabase migration up`) |
 | `npx supabase migration list` | Which migrations are applied locally |
 | `npx drizzle-kit check` | Check the migration files are consistent |
-| `npm run db:types` | Regenerate `src/lib/supabase/database.types.ts` for supabase-js |
+| `npm run db:types` | Use the local schema to regenerate `src/lib/supabase/database.types.ts` for supabase-js |
 | `npm run db:studio` | Open Drizzle Studio (data browser) |
 
 ## Local services
@@ -396,7 +360,7 @@ The function is not callable from supabase-js, so clients can't create store acc
 
 ## Restaurant and order demo
 
-Sign in as the demo student on `/login/student`, then open `/restaurants` and add meals to your bag.
+Sign in with a student account on `/login/student`, then open `/restaurants` and add meals to your bag.
 Review quantities and choose a simulated payment result in `/bag`. One checkout creates an order per store.
 From a separate browser session, sign in to
 `/login/store` as the matching store and use `/store/orders`. Accepted orders progress from
@@ -414,28 +378,20 @@ entries for today in Korea. Each offering keeps the source link, menu date, and 
 nutrients when available. The same date can be synced again without creating duplicate menu entries.
 Edits from the store account are kept for that offering. Cafeteria listings are for browsing.
 
-### Run locally
+### Daily import
 
-With the local stack configured in `.env.local`, run `npm run cafeteria:sync`. For a specific date,
-running `npm run cafeteria:sync -- 2026-11-24` loads that day. `npm run cafeteria:test` checks parsing.
-On an existing local database, apply the migrations first with `npm run db:migrate`. The demo account
-is created by `npm run db:reset` when setting up a fresh local database. On an existing database, you
-can create it with `npm run cafeteria:account` and the account credentials from the demo table above.
+GitHub Actions runs **Sync KAIST cafeteria menus** daily at 06:17 Korea time. To refresh today's
+menus immediately, run that workflow manually on `main`. It reads the `CAFETERIA_DATABASE_URL`
+Actions secret, which connects to the hosted transaction pooler over TLS as
+`kaist_cafeteria_worker`. The worker inherits the `kaist_cafeteria_sync` role from the migrations.
 
-### Enable the daily job on the shared project
+To import a specific date from your checkout, run `npm run cafeteria:sync -- 2026-11-24`.
+The command uses `DATABASE_URL` from your environment or `.env.local`. Run
+`npm run cafeteria:test` to check the parser.
 
-1. Merge the workflow to the default branch and apply the Supabase migrations using the shared project procedure above.
-2. With an admin `DATABASE_URL` and private `CAFETERIA_ACCOUNT_EMAIL` and `CAFETERIA_ACCOUNT_PASSWORD`
-   environment variables, run `npm run cafeteria:account` once to provision the store login and link its five locations.
-3. In the shared database, create a login for the scheduler with the `kaist_cafeteria_sync` role. In `psql`, set its password interactively with `\password kaist_cafeteria_worker`.
-
-   ```sql
-   create role kaist_cafeteria_worker login in role kaist_cafeteria_sync;
-   ```
-
-4. Add the job login’s connection string as the GitHub Actions secret `CAFETERIA_DATABASE_URL`.
-   For the Supabase shared pooler, use `kaist_cafeteria_worker.<project-ref>` as the username and require SSL.
-   The workflow runs daily at 06:17 Korea time. Run **Sync KAIST cafeteria menus** manually in Actions for the first import.
+A store login is optional for the import. To give cafeteria staff access to their five
+locations, run `npm run cafeteria:account` once with the admin `DATABASE_URL` and private
+`CAFETERIA_ACCOUNT_EMAIL` and `CAFETERIA_ACCOUNT_PASSWORD` environment variables.
 
 ## Languages
 
