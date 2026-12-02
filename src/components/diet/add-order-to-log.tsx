@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/button-link";
 import { ErrorMessage } from "@/components/page-ui";
 import { Button } from "@/components/ui/button";
 import { addOrderToLog, type OrderLogState } from "@/lib/diet/order-actions";
+import { T } from "@/components/i18n/t";
 
 /**
  * FR-15: shown on a confirmed/completed order card (OrderCard children). `loggedDate` is the date
@@ -21,15 +22,15 @@ export function AddOrderToLog({ orderId, loggedDate }: { orderId: string; logged
   if (logged && date) {
     return (
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="flex items-center gap-1.5 text-muted-foreground"><BookCheck className="size-4" aria-hidden="true" />식사 기록에 추가됨</span>
-        <ButtonLink href={`/diary?date=${date}`} variant="link" size="sm" className="px-0">기록 보기</ButtonLink>
+        <span className="flex items-center gap-1.5 text-muted-foreground"><BookCheck className="size-4" aria-hidden="true" /><T>식사 기록에 추가됨</T></span>
+        <ButtonLink href={`/diary?date=${date}`} variant="link" size="sm" className="px-0"><T>기록 보기</T></ButtonLink>
       </div>
     );
   }
   return (
     <form action={formAction} className="flex flex-col items-start gap-2">
       <Button type="submit" variant="outline" size="sm" disabled={pending}>
-        <NotebookPen data-icon="inline-start" />{pending ? "추가 중…" : "식사 기록에 추가"}
+        <NotebookPen data-icon="inline-start" /><T>{pending ? "추가 중…" : "식사 기록에 추가"}</T>
       </Button>
       {state.status === "error" && state.message && <ErrorMessage>{state.message}</ErrorMessage>}
     </form>

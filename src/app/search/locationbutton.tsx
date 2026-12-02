@@ -4,6 +4,7 @@ import { LocateFixed, MapPinCheck } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldDescription } from "@/components/ui/field";
+import { T } from "@/components/i18n/t";
 
 // IR-08: distance search needs the user's position. Sent with the form as hidden lat/lng fields.
 export default function LocationButton() {
@@ -35,10 +36,10 @@ export default function LocationButton() {
       )}
       <Button type="button" variant={coords ? "secondary" : "outline"} onClick={locate}>
         {coords ? <MapPinCheck data-icon="inline-start" /> : <LocateFixed data-icon="inline-start" />}
-        {coords ? "위치 설정됨" : "내 위치 사용"}
+        <T>{coords ? "위치 설정됨" : "내 위치 사용"}</T>
       </Button>
       <FieldDescription aria-live="polite">
-        {status || "거리 제한은 위치를 설정해야 적용됩니다."}
+        <T>{status || "거리 제한은 위치를 설정해야 적용됩니다."}</T>
       </FieldDescription>
     </div>
   );

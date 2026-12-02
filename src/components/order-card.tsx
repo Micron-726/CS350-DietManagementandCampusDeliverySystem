@@ -6,8 +6,11 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 import { won } from "@/lib/menu";
 import type { OrderDetails } from "@/lib/order-data";
 import { deliveryLabels, demoPaymentMethod, orderLabels, paymentLabels } from "@/lib/order-status";
+import { T } from "@/components/i18n/t";
 
 const date = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" });
+const dateEn = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" });
+const when = (value: Date) => <T en={dateEn.format(value)}>{date.format(value)}</T>;
 const eventLabels: Record<string, Record<string, string>> = { delivery: deliveryLabels, order: orderLabels, payment: paymentLabels };
 
 export function OrderCard({ order, children }: { order: OrderDetails; children?: ReactNode }) {
@@ -23,11 +26,11 @@ export function OrderCard({ order, children }: { order: OrderDetails; children?:
       <Card>
         <CardHeader>
           <CardTitle><h3>{order.restaurant.name}</h3></CardTitle>
-          <CardDescription>{date.format(order.createdAt)}{payment?.method === demoPaymentMethod ? " · 모의 주문" : ""}</CardDescription>
-          <CardAction><Badge variant={statusVariant}>{status}</Badge></CardAction>
+          <CardDescription>{when(order.createdAt)}<T>{payment?.method === demoPaymentMethod ? " · 모의 주문" : ""}</T></CardDescription>
+          <CardAction><Badge variant={statusVariant}><T>{status}</T></Badge></CardAction>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          {order.providerOrderId && <p className="break-all text-muted-foreground">주문 번호 {order.providerOrderId}</p>}
+          {order.providerOrderId && <p className="break-all text-muted-foreground"><T>{`주문 번호 ${order.providerOrderId}`}</T></p>}
           <ul className="divide-y border-y">
             {order.items.map((item) => (
               <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3">
@@ -40,9 +43,9 @@ export function OrderCard({ order, children }: { order: OrderDetails; children?:
             ))}
           </ul>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2">
-            <dt className="text-muted-foreground">총액</dt><dd className="font-semibold tabular-nums">{won.format(order.totalPriceKrw)}</dd>
-            {payment && <><dt className="text-muted-foreground">결제</dt><dd>{paymentLabels[payment.status]}</dd></>}
-            {order.delivery?.addressLabel && <><dt className="text-muted-foreground">배달 위치</dt><dd className="wrap-anywhere">{order.delivery.addressLabel}</dd></>}
+            <dt className="text-muted-foreground"><T>총액</T></dt><dd className="font-semibold tabular-nums">{won.format(order.totalPriceKrw)}</dd>
+            {payment && <><dt className="text-muted-foreground"><T>결제</T></dt><dd><T>{paymentLabels[payment.status]}</T></dd></>}
+            {order.delivery?.addressLabel && <><dt className="text-muted-foreground"><T>배달 위치</T></dt><dd className="wrap-anywhere">{order.delivery.addressLabel}</dd></>}
           </dl>
           {order.failureReason && <ErrorMessage>{order.failureReason}</ErrorMessage>}
           {children}
@@ -51,11 +54,11 @@ export function OrderCard({ order, children }: { order: OrderDetails; children?:
           <CardFooter>
             <details className="group/history w-full">
               <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-                <ReceiptText className="size-4" aria-hidden="true" />상태 변경 내역
+                <ReceiptText className="size-4" aria-hidden="true" /><T>상태 변경 내역</T>
                 <ChevronDown className="ml-auto size-4 transition-transform group-open/history:rotate-180" aria-hidden="true" />
               </summary>
               <ol className="mt-3 flex flex-col gap-1.5">
-                {order.events.map((event) => <li key={event.id}>{eventLabels[event.kind]?.[event.status] ?? event.status} · {date.format(event.occurredAt)}</li>)}
+                {order.events.map((event) => <li key={event.id}><T>{eventLabels[event.kind]?.[event.status] ?? event.status}</T> · {when(event.occurredAt)}</li>)}
               </ol>
             </details>
           </CardFooter>

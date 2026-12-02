@@ -11,6 +11,7 @@ import { dayLabel, nutrientNumber } from "@/lib/diet/labels";
 import { timeInKorea } from "@/lib/diet/meals";
 import { PROFILE_LIMITS } from "@/lib/diet/validation";
 import { addWeight, updateWeight, type WeightState } from "./actions";
+import { T } from "@/components/i18n/t";
 
 export type WeightValues = { weightKg: string; date: string; time: string };
 
@@ -60,8 +61,8 @@ export function WeightForm(props: Props) {
         pending={pending} onConfirm={overwrite} onCancel={() => setAnswered(state)}>
         {conflict && (
           <>
-            <p>{dayLabel(conflict.date)} 기록: {conflict.records.map((record) => `${record.time} ${nutrientNumber.format(record.weightKg)} kg`).join(", ")}</p>
-            <p className="mt-1">예를 누르면 이 기록{conflict.records.length > 1 ? "들" : ""}이 지워지고 새로 입력한 {values.time} {values.weightKg} kg만 남습니다.</p>
+            <p><T>{`${dayLabel(conflict.date)} 기록: ${conflict.records.map((record) => `${record.time} ${nutrientNumber.format(record.weightKg)} kg`).join(", ")}`}</T></p>
+            <p className="mt-1"><T>{`예를 누르면 이 기록${conflict.records.length > 1 ? "들" : ""}이 지워지고 새로 입력한 ${values.time} ${values.weightKg} kg만 남습니다.`}</T></p>
           </>
         )}
       </ConfirmDialog>
@@ -76,8 +77,8 @@ export function WeightForm(props: Props) {
       </FieldGroup>
       {state.error && <ErrorMessage>{state.error}</ErrorMessage>}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>{pending ? "저장 중…" : props.mode === "add" ? "기록 추가" : "수정 저장"}</Button>
-        {props.mode === "edit" && <Button type="button" variant="ghost" onClick={props.onDone} disabled={pending}>취소</Button>}
+        <Button type="submit" disabled={pending}><T>{pending ? "저장 중…" : props.mode === "add" ? "기록 추가" : "수정 저장"}</T></Button>
+        {props.mode === "edit" && <Button type="button" variant="ghost" onClick={props.onDone} disabled={pending}><T>취소</T></Button>}
       </div>
     </form>
   );

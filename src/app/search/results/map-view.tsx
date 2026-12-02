@@ -2,6 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import { CircleMarker, MapContainer, Popup, TileLayer } from "react-leaflet";
+import { T } from "@/components/i18n/t";
 
 type Place = { id: string; name: string; lat: number; lng: number };
 
@@ -37,7 +38,7 @@ export default function MapView({
       ))}
       {user && (
         <CircleMarker center={[user.lat, user.lng]} radius={9} pathOptions={{ color: "#dc2626" }}>
-          <Popup>내 위치</Popup>
+          <Popup><T>내 위치</T></Popup>
         </CircleMarker>
       )}
     </MapContainer>

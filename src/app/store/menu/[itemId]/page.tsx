@@ -11,6 +11,7 @@ import { saveMenu } from "../actions";
 import { menuDraft } from "../draft";
 import { MenuForm } from "../menu-form";
 import { storePath } from "../../restaurant-links";
+import { T } from "@/components/i18n/t";
 
 type Props = Pick<PageProps<"/store/menu/[itemId]">, "params" | "searchParams">;
 
@@ -30,9 +31,9 @@ async function Editor({ params, searchParams }: Props) {
 
   return (
     <>
-      <BackLink href={storePath("/store/menu", restaurant.id)}>메뉴 목록</BackLink>
+      <BackLink href={storePath("/store/menu", restaurant.id)}><T>메뉴 목록</T></BackLink>
       <PageHeading title={item ? "메뉴 편집" : "메뉴 추가"} description={item ? `${restaurant.name} · ${item.name}` : restaurant.name} />
-      {item?.sourceUrl && <Alert role="note"><Info /><AlertDescription>{item.serviceDate} 자동 수집 메뉴입니다. 수정한 항목은 이후 동기화에서 보존됩니다.</AlertDescription></Alert>}
+      {item?.sourceUrl && <Alert role="note"><Info /><AlertDescription><T>{`${item.serviceDate} 자동 수집 메뉴입니다. 수정한 항목은 이후 동기화에서 보존됩니다.`}</T></AlertDescription></Alert>}
       <MenuForm key={`${restaurant.id}:${itemId}`} item={item} initialComponents={menuDraft(item)} action={saveMenu.bind(null, restaurant.id, item?.id ?? null, item?.updatedAt.getTime() ?? null)} />
     </>
   );

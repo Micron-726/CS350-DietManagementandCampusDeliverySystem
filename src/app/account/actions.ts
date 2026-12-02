@@ -6,7 +6,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { createClient } from "@/lib/supabase/server";
 import { requireAccount } from "@/lib/auth";
-import { DELETE_CONFIRM_TEXT } from "@/lib/account-validation";
+import { DELETE_CONFIRM_TEXT, DELETE_CONFIRM_TEXT_EN } from "@/lib/account-validation";
 
 export type DeleteAccountState = { error: string | null };
 
@@ -19,7 +19,8 @@ export async function deleteAccount(
   formData: FormData,
 ): Promise<DeleteAccountState> {
   const account = await requireAccount();
-  if (String(formData.get("confirm") ?? "").trim() !== DELETE_CONFIRM_TEXT) {
+  const typed = String(formData.get("confirm") ?? "").trim();
+  if (typed !== DELETE_CONFIRM_TEXT && typed.toLowerCase() !== DELETE_CONFIRM_TEXT_EN) {
     return { error: `확인을 위해 '${DELETE_CONFIRM_TEXT}'를 정확히 입력해 주세요.` };
   }
 

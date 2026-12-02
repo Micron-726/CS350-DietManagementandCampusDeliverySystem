@@ -17,6 +17,7 @@ import { activityLabels, sexLabels } from "@/lib/diet/labels";
 import { type GoalContext, recalculationChange } from "@/lib/diet/recalc-preview";
 import { PROFILE_LIMITS, parseProfileInput } from "@/lib/diet/validation";
 import { saveProfile, type ProfileState } from "./actions";
+import { T } from "@/components/i18n/t";
 
 type CurrentGoal = GoalContext | null;
 
@@ -53,8 +54,8 @@ export function ProfileForm({ profile, goal }: { profile: ProfileRow; goal: Curr
     <form onSubmit={submit} className="flex flex-col gap-6">
       <Card>
         <CardHeader>
-          <CardTitle><h2>내 정보</h2></CardTitle>
-          <CardDescription>비워 둔 항목이 있으면 목표를 추천할 수 없고, 목표를 직접 입력해야 합니다.</CardDescription>
+          <CardTitle><h2><T>내 정보</T></h2></CardTitle>
+          <CardDescription><T>비워 둔 항목이 있으면 목표를 추천할 수 없고, 목표를 직접 입력해야 합니다.</T></CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup className="grid gap-5 sm:grid-cols-3">
@@ -92,9 +93,9 @@ export function ProfileForm({ profile, goal }: { profile: ProfileRow; goal: Curr
             <Field orientation="horizontal">
               <Switch id={switchId} name="recalculate" checked={recalculate} onCheckedChange={setRecalculate} disabled={pending} />
               <FieldContent>
-                <FieldLabel htmlFor={switchId}>목표도 새 추천값으로 바꾸기</FieldLabel>
+                <FieldLabel htmlFor={switchId}><T>목표도 새 추천값으로 바꾸기</T></FieldLabel>
                 <FieldDescription>
-                  {preview}. 끄면 지금 목표를 그대로 둡니다. 직접 입력한 목표는 바뀌지 않습니다.
+                  <T>{`${preview}. 끄면 지금 목표를 그대로 둡니다. 직접 입력한 목표는 바뀌지 않습니다.`}</T>
                 </FieldDescription>
               </FieldContent>
             </Field>
@@ -104,17 +105,17 @@ export function ProfileForm({ profile, goal }: { profile: ProfileRow; goal: Curr
 
       <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        신체 정보는 본인만 볼 수 있으며 목표 추천에만 사용됩니다.
+        <T>신체 정보는 본인만 볼 수 있으며 목표 추천에만 사용됩니다.</T>
       </p>
 
       {state.error && <ErrorMessage>{state.error}</ErrorMessage>}
       {state.savedAt && !pending && (
         <Alert key={state.savedAt} role="status">
           <CircleCheck />
-          <AlertDescription>저장했습니다.{state.goalNotice && ` ${state.goalNotice}`}</AlertDescription>
+          <AlertDescription><T>저장했습니다.</T>{state.goalNotice && <> <T>{state.goalNotice}</T></>}</AlertDescription>
         </Alert>
       )}
-      <Button type="submit" size="lg" className="self-start" disabled={pending}>{pending ? "저장 중…" : "저장"}</Button>
+      <Button type="submit" size="lg" className="self-start" disabled={pending}><T>{pending ? "저장 중…" : "저장"}</T></Button>
     </form>
   );
 }

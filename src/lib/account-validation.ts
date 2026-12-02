@@ -11,6 +11,8 @@ export const STORE_ACCOUNT_CONTACT = "min_070206@kaist.ac.kr";
 
 /** Typed by the user to confirm leaving the service. */
 export const DELETE_CONFIRM_TEXT = "탈퇴";
+/** Accepted too, for the English screen (see `EN["탈퇴"]` in src/lib/i18n/en.ts). */
+export const DELETE_CONFIRM_TEXT_EN = "delete";
 
 export function normalizeEmail(value: FormDataEntryValue | string | null | undefined): string {
   return String(value ?? "").trim().toLowerCase();

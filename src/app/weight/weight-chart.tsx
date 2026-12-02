@@ -9,15 +9,26 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { nutrientNumber } from "@/lib/diet/labels";
 import { chartPoints, DEFAULT_WEIGHT_RANGE, WEIGHT_RANGES, type WeightPoint, type WeightRange } from "@/lib/diet/weights";
+import { T } from "@/components/i18n/t";
+import { useLang, useT } from "@/components/i18n/use-lang";
 
 const rangeLabels: Record<WeightRange, string> = { "30d": "30일", "90d": "90일", all: "전체" };
-const chartConfig = { weightKg: { label: "체중", color: "var(--primary)" } } satisfies ChartConfig;
-const axisDate = new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", timeZone: "Asia/Seoul" });
-const tooltipDate = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" });
+const axisDates = {
+  ko: new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", timeZone: "Asia/Seoul" }),
+  en: new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "Asia/Seoul" }),
+};
+const tooltipDates = {
+  ko: new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" }),
+  en: new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" }),
+};
 
 /** FR-18: weight history as a line over time. Every record is its own point. */
 export function WeightChart({ points, today }: { points: WeightPoint[]; today: string }) {
   const [range, setRange] = useState<WeightRange>(DEFAULT_WEIGHT_RANGE);
+  const lang = useLang();
+  const t = useT();
+  const axisDate = axisDates[lang], tooltipDate = tooltipDates[lang];
+  const chartConfig = { weightKg: { label: t("체중"), color: "var(--primary)" } } satisfies ChartConfig;
   const data = chartPoints(points, range, today);
   const weights = data.map(({ weightKg }) => weightKg);
   const summary = data.length
@@ -27,14 +38,14 @@ export function WeightChart({ points, today }: { points: WeightPoint[]; today: s
   return (
     <Card>
       <CardHeader>
-        <CardTitle><h2>체중 변화</h2></CardTitle>
-        <CardDescription>{summary}</CardDescription>
+        <CardTitle><h2><T>체중 변화</T></h2></CardTitle>
+        <CardDescription><T>{summary}</T></CardDescription>
         <CardAction>
-          <div className="flex gap-1" role="group" aria-label="그래프 기간">
+          <div className="flex gap-1" role="group" aria-label={t("그래프 기간")}>
             {WEIGHT_RANGES.map((value) => (
               <Button key={value} type="button" size="sm" variant={range === value ? "secondary" : "ghost"}
                 aria-pressed={range === value} onClick={() => setRange(value)}>
-                {rangeLabels[value]}
+                <T>{rangeLabels[value]}</T>
               </Button>
             ))}
           </div>
@@ -45,7 +56,7 @@ export function WeightChart({ points, today }: { points: WeightPoint[]; today: s
           <ContentEmpty icon={LineChartIcon} title={points.length ? "이 기간에는 기록이 없습니다." : "체중을 기록하면 그래프가 그려집니다."} />
         ) : (
           <>
-            <ChartContainer config={chartConfig} className="aspect-auto h-64 w-full" role="img" aria-label={`체중 그래프: ${summary}`}>
+            <ChartContainer config={chartConfig} className="aspect-auto h-64 w-full" role="img" aria-label={t(`체중 그래프: ${summary}`)}>
               <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
                 <CartesianGrid vertical={false} />
                 <XAxis dataKey="time" type="number" scale="time" domain={["dataMin", "dataMax"]}
@@ -62,7 +73,7 @@ export function WeightChart({ points, today }: { points: WeightPoint[]; today: s
                   dot={{ r: 3, fill: "var(--color-weightKg)" }} activeDot={{ r: 5 }} isAnimationActive={false} />
               </LineChart>
             </ChartContainer>
-            {data.length === 1 && <p className="text-sm text-muted-foreground">기록이 2개 이상이면 변화가 선으로 보입니다.</p>}
+            {data.length === 1 && <p className="text-sm text-muted-foreground"><T>기록이 2개 이상이면 변화가 선으로 보입니다.</T></p>}
           </>
         )}
       </CardContent>

@@ -13,6 +13,7 @@ import type { OrderLine } from "@/lib/diet/order-log";
 import type { MealRow } from "@/lib/diet/rows";
 import { deleteMeal, type DeleteState } from "./actions";
 import { MealForm } from "./meal-form";
+import { T } from "@/components/i18n/t";
 
 const text = (value: number | null) => (value === null ? "" : String(value));
 
@@ -35,13 +36,13 @@ export function MealItem({ meal, today, orderLines }: { meal: MealRow; today: st
             <div className="flex flex-col gap-1.5">
               <p className="flex flex-wrap items-center gap-2 font-medium">
                 {meal.name}
-                {meal.meal_type && <Badge variant="secondary">{mealTypeLabels[meal.meal_type]}</Badge>}
-                {meal.source === "order" && <Badge variant="outline">주문</Badge>}
+                {meal.meal_type && <Badge variant="secondary"><T>{mealTypeLabels[meal.meal_type]}</T></Badge>}
+                {meal.source === "order" && <Badge variant="outline"><T>주문</T></Badge>}
               </p>
               {orderLines?.length ? <OrderBreakdown lines={orderLines} meal={meal} /> : (
                 <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                  <span>칼로리 <NutritionValue value={meal.kcal} unit="kcal" source={meal.kcal_source} /></span>
-                  <span>단백질 <NutritionValue value={meal.protein_g} unit="g" source={meal.protein_source} /></span>
+                  <span><T>칼로리</T> <NutritionValue value={meal.kcal} unit="kcal" source={meal.kcal_source} /></span>
+                  <span><T>단백질</T> <NutritionValue value={meal.protein_g} unit="g" source={meal.protein_source} /></span>
                 </p>
               )}
             </div>
@@ -54,14 +55,14 @@ export function MealItem({ meal, today, orderLines }: { meal: MealRow; today: st
             }} />
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => { setEditing(true); setConfirming(false); }}>수정</Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => { setEditing(true); setConfirming(false); }}><T>수정</T></Button>
               {confirming ? (
                 <form ref={confirmRef} action={deleteAction} className="flex items-center gap-2">
-                  <Button type="submit" variant="destructive" size="sm" disabled={deleting}>{deleting ? "삭제 중…" : "정말 삭제"}</Button>
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(false)} disabled={deleting}>취소</Button>
+                  <Button type="submit" variant="destructive" size="sm" disabled={deleting}><T>{deleting ? "삭제 중…" : "정말 삭제"}</T></Button>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(false)} disabled={deleting}><T>취소</T></Button>
                 </form>
               ) : (
-                <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(true)}>삭제</Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(true)}><T>삭제</T></Button>
               )}
             </div>
           )}
@@ -90,10 +91,10 @@ function OrderBreakdown({ lines, meal }: { lines: OrderLine[]; meal: MealRow }) 
         ))}
       </ul>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-1.5 font-medium">
-        <span>합계</span>
-        <span>칼로리 <NutritionValue value={meal.kcal} unit="kcal" source={meal.kcal_source} /></span>
-        <span>단백질 <NutritionValue value={meal.protein_g} unit="g" source={meal.protein_source} /></span>
-        {edited && <Badge variant="outline">직접 수정함</Badge>}
+        <span><T>합계</T></span>
+        <span><T>칼로리</T> <NutritionValue value={meal.kcal} unit="kcal" source={meal.kcal_source} /></span>
+        <span><T>단백질</T> <NutritionValue value={meal.protein_g} unit="g" source={meal.protein_source} /></span>
+        {edited && <Badge variant="outline"><T>직접 수정함</T></Badge>}
       </p>
     </div>
   );

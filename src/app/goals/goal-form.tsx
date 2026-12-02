@@ -24,11 +24,13 @@ import { dayLabel, goalModeLabels, kcalNumber, profileFieldLabels } from "@/lib/
 import { type GoalRow, type ProfileRow, profileFields } from "@/lib/diet/rows";
 import { CUSTOM_TARGET_LIMITS } from "@/lib/diet/validation";
 import { saveGoal, type GoalState } from "./actions";
+import { T } from "@/components/i18n/t";
 
 const initialState: GoalState = { savedAt: null, error: null, fieldErrors: {} };
 const MODES: GoalMode[] = ["deficit", "maintenance", "surplus"];
 
 export function GoalForm({ profile, goal, today }: { profile: ProfileRow; goal: GoalRow | null; today: string }) {
+  const modeLabelId = useId();
   const [state, formAction, pending] = useActionState(saveGoal, initialState);
   const submit = useSubmitWithoutReset(formAction);
   const body = profileFields(profile);
@@ -53,23 +55,23 @@ export function GoalForm({ profile, goal, today }: { profile: ProfileRow; goal: 
     <form onSubmit={submit} className="flex flex-col gap-6">
       <Card>
         <CardHeader>
-          <CardTitle><h2>목표 유형</h2></CardTitle>
-          <CardDescription>추천 칼로리를 유지 칼로리보다 적게 또는 많게 잡습니다. 단백질 추천에는 영향이 없습니다.</CardDescription>
+          <CardTitle><h2><T>목표 유형</T></h2></CardTitle>
+          <CardDescription><T>추천 칼로리를 유지 칼로리보다 적게 또는 많게 잡습니다. 단백질 추천에는 영향이 없습니다.</T></CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup>
             <FieldSet>
-              <FieldLegend variant="label">모드</FieldLegend>
+              <FieldLegend variant="label" id={modeLabelId}><T>모드</T></FieldLegend>
               <input type="hidden" name="goalMode" value={goalMode} />
-              <div className="grid grid-cols-3 gap-2" role="group" aria-label="목표 모드">
+              <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby={modeLabelId}>
                 {MODES.map((mode) => (
                   <Button key={mode} type="button" variant={goalMode === mode ? "default" : "outline"} aria-pressed={goalMode === mode}
                     onClick={() => setGoalMode(mode)} disabled={pending}>
-                    {goalModeLabels[mode]}
+                    <T>{goalModeLabels[mode]}</T>
                   </Button>
                 ))}
               </div>
-              {state.fieldErrors.goalMode && <FieldError>{state.fieldErrors.goalMode}</FieldError>}
+              {state.fieldErrors.goalMode && <FieldError><T>{state.fieldErrors.goalMode}</T></FieldError>}
             </FieldSet>
             {goalMode !== "maintenance" && (
               <SelectField label="하루 조정량" name="adjustmentKcal" value={adjustment} onChange={(event) => setAdjustment(event.target.value)}
@@ -86,8 +88,8 @@ export function GoalForm({ profile, goal, today }: { profile: ProfileRow; goal: 
 
       <Card>
         <CardHeader>
-          <CardTitle><h2>목표값</h2></CardTitle>
-          <CardDescription>칼로리와 단백질을 각각 추천값으로 쓰거나 직접 입력할 수 있습니다. 직접 입력한 값은 다시 계산되지 않습니다.</CardDescription>
+          <CardTitle><h2><T>목표값</T></h2></CardTitle>
+          <CardDescription><T>칼로리와 단백질을 각각 추천값으로 쓰거나 직접 입력할 수 있습니다. 직접 입력한 값은 다시 계산되지 않습니다.</T></CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup>
@@ -107,12 +109,12 @@ export function GoalForm({ profile, goal, today }: { profile: ProfileRow; goal: 
       {state.savedAt && !pending && (
         <Alert key={state.savedAt} role="status">
           <CircleCheck />
-          <AlertDescription>목표를 저장했습니다. {dayLabel(today)}부터 적용됩니다.</AlertDescription>
+          <AlertDescription><T>{`목표를 저장했습니다. ${dayLabel(today)}부터 적용됩니다.`}</T></AlertDescription>
         </Alert>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="lg" disabled={pending}>{pending ? "저장 중…" : "목표 저장"}</Button>
-        <p className="text-sm text-muted-foreground">저장하면 오늘({dayLabel(today)})부터 적용되고, 지난 날짜의 목표는 그대로 남습니다.</p>
+        <Button type="submit" size="lg" disabled={pending}><T>{pending ? "저장 중…" : "목표 저장"}</T></Button>
+        <p className="text-sm text-muted-foreground"><T>{`저장하면 오늘(${dayLabel(today)})부터 적용되고, 지난 날짜의 목표는 그대로 남습니다.`}</T></p>
       </div>
     </form>
   );
@@ -122,8 +124,8 @@ function RecommendationCard({ recommendation, missing }: { recommendation: Recom
   return (
     <Card>
       <CardHeader>
-        <CardTitle><h2>추천 계산</h2></CardTitle>
-        <CardDescription>Mifflin-St Jeor 기초대사량 × 활동 계수 ± 조정량, 단백질은 체중 1kg당 1.6g입니다.</CardDescription>
+        <CardTitle><h2><T>추천 계산</T></h2></CardTitle>
+        <CardDescription><T>Mifflin-St Jeor 기초대사량 × 활동 계수 ± 조정량, 단백질은 체중 1kg당 1.6g입니다.</T></CardDescription>
       </CardHeader>
       <CardContent>
         {recommendation.ok ? (
@@ -135,11 +137,11 @@ function RecommendationCard({ recommendation, missing }: { recommendation: Recom
           </dl>
         ) : recommendation.reason === "incomplete_profile" ? (
           <div className="flex flex-col items-start gap-3">
-            <p>추천값을 계산하려면 신체 정보가 필요합니다. 비어 있는 항목: <strong>{missing.join(", ")}</strong></p>
-            <ButtonLink href="/profile" variant="outline" size="sm">신체 정보 입력</ButtonLink>
+            <p><T>추천값을 계산하려면 신체 정보가 필요합니다. 비어 있는 항목:</T> <strong><T>{missing.join(", ")}</T></strong></p>
+            <ButtonLink href="/profile" variant="outline" size="sm"><T>신체 정보 입력</T></ButtonLink>
           </div>
         ) : (
-          <p>입력한 신체 정보로는 추천 칼로리가 0 이하로 계산되어 추천값을 쓸 수 없습니다. 목표를 직접 입력해 주세요.</p>
+          <p><T>입력한 신체 정보로는 추천 칼로리가 0 이하로 계산되어 추천값을 쓸 수 없습니다. 목표를 직접 입력해 주세요.</T></p>
         )}
       </CardContent>
     </Card>
@@ -149,7 +151,7 @@ function RecommendationCard({ recommendation, missing }: { recommendation: Recom
 function Stat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dt className="text-sm text-muted-foreground"><T>{label}</T></dt>
       <dd className={strong ? "text-lg font-bold tabular-nums" : "tabular-nums"}>{value}</dd>
     </div>
   );
@@ -179,15 +181,15 @@ function TargetChoice({ name, label, unit, limits, choice, onChange, recommended
         <Switch id={switchId} checked={custom} disabled={pending}
           onCheckedChange={(checked) => onChange({ ...choice, source: checked ? "custom" : "calculated" })} />
         <FieldContent>
-          <FieldLabel htmlFor={switchId}>{label} 직접 입력</FieldLabel>
+          <FieldLabel htmlFor={switchId}><T>{`${label} 직접 입력`}</T></FieldLabel>
           <FieldDescription>
-            {recommended === null
+            <T>{recommended === null
               ? custom ? "추천값을 계산할 수 없어 직접 입력합니다." : "추천값을 계산할 수 없습니다. 직접 입력을 켜 주세요."
               : custom
                 ? `끄면 추천값 ${kcalNumber.format(recommended)} ${unit}을 씁니다.`
-                : `추천값 ${kcalNumber.format(recommended)} ${unit}을 씁니다.`}
+                : `추천값 ${kcalNumber.format(recommended)} ${unit}을 씁니다.`}</T>
           </FieldDescription>
-          {sourceError && <FieldError>{sourceError}</FieldError>}
+          {sourceError && <FieldError><T>{sourceError}</T></FieldError>}
         </FieldContent>
       </Field>
       {custom && (

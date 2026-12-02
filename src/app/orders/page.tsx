@@ -11,6 +11,7 @@ import { requireAccount } from "@/lib/auth";
 import { loadOrders } from "@/lib/order-data";
 import { dietClient } from "@/lib/diet/data";
 import { orderLogDates } from "@/lib/diet/order-data";
+import { T } from "@/components/i18n/t";
 
 export default function Page() {
   return (
@@ -30,7 +31,7 @@ async function CustomerOrders() {
 
   return history.length ? (
     <section aria-labelledby="order-history" className="flex flex-col gap-4">
-      <h2 id="order-history" className="sr-only">주문 내역</h2>
+      <h2 id="order-history" className="sr-only"><T>주문 내역</T></h2>
       {history.map((order) => (
         <OrderCard key={order.id} order={order}>
           {logDates.has(order.id) && <AddOrderToLog orderId={order.id} loggedDate={logDates.get(order.id) ?? null} />}
@@ -39,7 +40,7 @@ async function CustomerOrders() {
     </section>
   ) : (
     <ContentEmpty icon={ClipboardList} title="주문 내역이 없습니다.">
-      <ButtonLink href="/restaurants">교내 식당 보기</ButtonLink>
+      <ButtonLink href="/restaurants"><T>교내 식당 보기</T></ButtonLink>
     </ContentEmpty>
   );
 }

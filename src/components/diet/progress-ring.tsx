@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { nutrientNumber } from "@/lib/diet/labels";
 import { ringFor } from "@/lib/diet/progress";
+import { T } from "@/components/i18n/t";
 
 /**
  * TEMPORARY circular progress ring for the diet dashboard (IR-01, FR-10).
@@ -29,9 +30,9 @@ export function ProgressRing({ label, unit, intake, target }: {
           <span className="text-lg font-bold tabular-nums">{intakeText}</span>
         </div>
         <figcaption className="text-sm">
-          <span className="font-medium">{label}</span>
+          <span className="font-medium"><T>{label}</T></span>
           <span className="block text-muted-foreground">
-            {ring ? `목표 0 ${unit} · 섭취 ${intakeText}` : `섭취 ${intakeText}`}
+            <T>{ring ? `목표 0 ${unit} · 섭취 ${intakeText}` : `섭취 ${intakeText}`}</T>
           </span>
         </figcaption>
       </figure>
@@ -44,7 +45,8 @@ export function ProgressRing({ label, unit, intake, target }: {
 
   return (
     <figure className="flex flex-col items-center gap-2 text-center">
-      <div className="relative size-[132px]" role="img" aria-label={summary}>
+      <div className="relative size-[132px]">
+        <span className="sr-only"><T>{summary}</T></span>
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="size-full -rotate-90" aria-hidden="true">
           <circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} fill="none" strokeWidth={STROKE} className="stroke-muted" />
           <circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} fill="none" strokeWidth={STROKE} strokeLinecap="round"
@@ -56,12 +58,12 @@ export function ProgressRing({ label, unit, intake, target }: {
         </div>
       </div>
       <figcaption className="text-sm">
-        <span className="font-medium">{label}</span>
+        <span className="font-medium"><T>{label}</T></span>
         <span className="block tabular-nums">{intakeText} / {nutrientNumber.format(target!)} {unit}</span>
         <span className={cn("block", over ? "font-medium text-amber-600 dark:text-amber-400" : "text-muted-foreground")}>
-          {over
+          <T>{over
             ? `+${nutrientNumber.format(ring.excess)} ${unit} 초과`
-            : ring.status === "met" ? "목표 달성" : `${nutrientNumber.format(ring.remaining)} ${unit} 남음`}
+            : ring.status === "met" ? "목표 달성" : `${nutrientNumber.format(ring.remaining)} ${unit} 남음`}</T>
         </span>
       </figcaption>
     </figure>

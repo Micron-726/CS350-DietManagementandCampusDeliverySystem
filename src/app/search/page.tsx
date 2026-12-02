@@ -8,6 +8,7 @@ import { dateInKorea } from "@/lib/korea-date";
 import type { Priority } from "@/lib/ranking";
 import { remainingTargets } from "@/lib/search-targets";
 import { SearchForm, type SearchDefaults } from "./search-form";
+import { T } from "@/components/i18n/t";
 
 type Params = Promise<Record<string, string | string[] | undefined>>;
 
@@ -25,7 +26,7 @@ export default function SearchPage({ searchParams }: { searchParams: Params }) {
       <PageHeading title="메뉴 찾기" description="목표 칼로리·단백질에 맞는 교내 메뉴를 가격과 거리까지 따져 추천합니다." />
       <Suspense fallback={<PageLoading />}><Form searchParams={searchParams} /></Suspense>
       <p className="text-xs text-muted-foreground">
-        추천은 참고용이며 전문 의료 상담을 대신하지 않습니다. 영양 정보는 가게가 제공했거나 재료로 추정한 값일 수 있습니다.
+        <T>추천은 참고용이며 전문 의료 상담을 대신하지 않습니다. 영양 정보는 가게가 제공했거나 재료로 추정한 값일 수 있습니다.</T>
       </p>
     </PageMain>
   );

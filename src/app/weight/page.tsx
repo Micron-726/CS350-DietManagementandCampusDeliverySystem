@@ -13,6 +13,7 @@ import { ApplyToProfile } from "./apply-to-profile";
 import { WeightChart } from "./weight-chart";
 import { WeightForm } from "./weight-form";
 import { WeightItem } from "./weight-item";
+import { T } from "@/components/i18n/t";
 
 export default function WeightPage() {
   return (
@@ -33,7 +34,7 @@ async function Weight() {
     loadProfile(supabase, account.id),
     loadGoalOn(supabase, account.id, today),
   ]);
-  if (weights.error || profile.error || goal.error) return <ErrorMessage>체중 기록을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.</ErrorMessage>;
+  if (weights.error || profile.error || goal.error) return <ErrorMessage><T>체중 기록을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.</T></ErrorMessage>;
 
   const points = weights.data.map((row) => ({ recordedAt: row.recorded_at, weightKg: row.weight_kg }));
   const latest = latestRecord(points);
@@ -50,15 +51,15 @@ async function Weight() {
       <WeightChart points={points} today={today} />
       <Card>
         <CardHeader>
-          <CardTitle><h2>체중 추가</h2></CardTitle>
-          <CardDescription>기록해도 신체 정보(프로필)의 체중은 자동으로 바뀌지 않습니다.</CardDescription>
+          <CardTitle><h2><T>체중 추가</T></h2></CardTitle>
+          <CardDescription><T>기록해도 신체 정보(프로필)의 체중은 자동으로 바뀌지 않습니다.</T></CardDescription>
         </CardHeader>
         <CardContent>
           <WeightForm mode="add" today={today} initial={{ weightKg: "", date: today, time: timeInKorea() }} />
         </CardContent>
       </Card>
       <section aria-labelledby="weight-list" className="flex flex-col gap-3">
-        <h2 id="weight-list" className="text-xl font-bold tracking-tight">기록 목록</h2>
+        <h2 id="weight-list" className="text-xl font-bold tracking-tight"><T>기록 목록</T></h2>
         {weights.data.length ? (
           <ul className="flex flex-col gap-3">
             {weights.data.map((row) => <WeightItem key={row.id} record={row} today={today} />)}

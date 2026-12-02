@@ -12,6 +12,7 @@ import { loadOrders } from "@/lib/order-data";
 import { demoPaymentMethod, orderActions } from "@/lib/order-status";
 import { OrderActions } from "./order-actions";
 import { RestaurantLinks } from "../restaurant-links";
+import { T } from "@/components/i18n/t";
 
 type Props = Pick<PageProps<"/store/orders">, "searchParams">;
 
@@ -35,7 +36,7 @@ async function StoreOrders({ searchParams }: Props) {
       <RestaurantLinks account={account} selectedId={restaurant.id} path="/store/orders" />
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <section aria-labelledby="active-orders" className="flex min-w-0 flex-col gap-4">
-          <div className="flex items-center gap-2"><h2 id="active-orders" className="text-xl font-semibold">진행 중</h2><Badge variant="secondary">{active.length}건</Badge></div>
+          <div className="flex items-center gap-2"><h2 id="active-orders" className="text-xl font-semibold"><T>진행 중</T></h2><Badge variant="secondary">{active.length}</Badge></div>
           {active.length === 0 && <ContentEmpty icon={ClipboardList} title="진행 중인 주문이 없습니다." />}
           {active.map((order) => {
             const actions = order.payments[0]?.method === demoPaymentMethod
@@ -44,7 +45,7 @@ async function StoreOrders({ searchParams }: Props) {
           })}
         </section>
         <section aria-labelledby="past-orders" className="flex min-w-0 flex-col gap-4">
-          <h2 id="past-orders" className="text-xl font-semibold">지난 주문</h2>
+          <h2 id="past-orders" className="text-xl font-semibold"><T>지난 주문</T></h2>
           {past.length === 0 && <ContentEmpty icon={ClipboardList} title="지난 주문이 없습니다." />}
           {past.map((order) => <OrderCard key={order.id} order={order} />)}
         </section>

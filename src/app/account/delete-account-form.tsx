@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { DELETE_CONFIRM_TEXT } from "@/lib/account-validation";
 import { deleteAccount, type DeleteAccountState } from "./actions";
+import { T } from "@/components/i18n/t";
 
 const initialState: DeleteAccountState = { error: null };
 
@@ -20,7 +21,7 @@ export function DeleteAccountForm() {
           required autoComplete="off" placeholder={DELETE_CONFIRM_TEXT} />
         {state.error && <ErrorMessage>{state.error}</ErrorMessage>}
         <Button type="submit" disabled={pending} variant="destructive" className="self-start">
-          {pending ? "탈퇴 처리 중…" : "탈퇴하기"}
+          <T>{pending ? "탈퇴 처리 중…" : "탈퇴하기"}</T>
         </Button>
       </FieldGroup>
     </form>

@@ -14,8 +14,10 @@ import { menuServedOn } from "@/lib/menu-data";
 import { dietClient, loadFirstGoalDate, loadGoalOn, loadMealsOn } from "@/lib/diet/data";
 import { dayTotals } from "@/lib/diet/meals";
 import { remainingSearchHref, remainingTargets, type RemainingTargets } from "@/lib/search-targets";
+import { T } from "@/components/i18n/t";
 
 const dateLabel = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "long", timeZone: "Asia/Seoul" });
+const dateLabelEn = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", weekday: "long", timeZone: "Asia/Seoul" });
 
 export default function Home() {
   return (
@@ -51,18 +53,18 @@ async function Dashboard() {
 
   return (
     <>
-      {dashboardError || !meals.data ? <ErrorMessage>오늘의 식단 정보를 불러올 수 없습니다.</ErrorMessage> : (
+      {dashboardError || !meals.data ? <ErrorMessage><T>오늘의 식단 정보를 불러올 수 없습니다.</T></ErrorMessage> : (
         <DayDashboard date={today} today={today} goal={goal.data} firstGoalDate={firstGoal.data?.effective_from ?? null} diaryLink
           totals={totals} />
       )}
 
       <section aria-labelledby="home-title" className="overflow-hidden rounded-3xl border bg-card text-card-foreground sm:grid sm:grid-cols-[1.05fr_1fr]">
         <div className="flex flex-col items-start justify-center gap-5 px-6 py-8 sm:px-9 sm:py-11 lg:px-12 lg:py-14">
-          <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground"><MapPin className="size-4" aria-hidden="true" /> KAIST 교내 식당</p>
-          <h1 id="home-title" className="text-4xl leading-[1.16] font-bold tracking-tight md:text-5xl">캠퍼스에서<br />오늘 뭐 먹지?</h1>
-          <p className="max-w-sm break-keep text-sm leading-relaxed text-muted-foreground sm:text-base">오늘의 학식과 교내 식당 메뉴, 영양 정보를 한곳에서 확인하세요.</p>
+          <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground"><MapPin className="size-4" aria-hidden="true" /> <T>KAIST 교내 식당</T></p>
+          <h1 id="home-title" className="text-4xl leading-[1.16] font-bold tracking-tight md:text-5xl"><T>캠퍼스에서</T><br /><T>오늘 뭐 먹지?</T></h1>
+          <p className="max-w-sm break-keep text-sm leading-relaxed text-muted-foreground sm:text-base"><T>오늘의 학식과 교내 식당 메뉴, 영양 정보를 한곳에서 확인하세요.</T></p>
           <ButtonLink href="/restaurants" size="lg">
-            교내 식당 보기<ArrowRight data-icon="inline-end" />
+            <T>교내 식당 보기</T><ArrowRight data-icon="inline-end" />
           </ButtonLink>
         </div>
         <QuickSearch remaining={remaining} hasGoal={Boolean(goal.data)} />
@@ -71,11 +73,11 @@ async function Dashboard() {
       <section aria-labelledby="daily-menus" className="flex flex-col gap-4">
         <div className="flex items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <p className="text-sm text-muted-foreground">{dateLabel.format(new Date(`${today}T12:00:00+09:00`))}</p>
-            <h2 id="daily-menus" className="text-2xl font-bold tracking-tight sm:text-3xl">오늘의 메뉴</h2>
+            <p className="text-sm text-muted-foreground"><T en={dateLabelEn.format(new Date(`${today}T12:00:00+09:00`))}>{dateLabel.format(new Date(`${today}T12:00:00+09:00`))}</T></p>
+            <h2 id="daily-menus" className="text-2xl font-bold tracking-tight sm:text-3xl"><T>오늘의 메뉴</T></h2>
           </div>
           <ButtonLink href="/restaurants" variant="ghost">
-            식당 목록<ArrowRight data-icon="inline-end" />
+            <T>식당 목록</T><ArrowRight data-icon="inline-end" />
           </ButtonLink>
         </div>
         {menu.length ? (
@@ -95,11 +97,11 @@ function QuickSearch({ remaining, hasGoal }: { remaining: RemainingTargets; hasG
   return (
     <div className="flex flex-col justify-center gap-5 border-t bg-muted px-6 py-8 sm:border-t-0 sm:border-l sm:px-9 lg:px-12">
       <div className="flex flex-col gap-1.5">
-        <h2 className="text-lg font-semibold">{href ? "남은 목표에 맞는 메뉴" : "목표에 맞는 메뉴 찾기"}</h2>
+        <h2 className="text-lg font-semibold"><T>{href ? "남은 목표에 맞는 메뉴" : "목표에 맞는 메뉴 찾기"}</T></h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          {href ? "오늘 목표에서 지금까지 먹은 양을 빼고 찾아 드립니다."
+          <T>{href ? "오늘 목표에서 지금까지 먹은 양을 빼고 찾아 드립니다."
             : hasGoal ? "오늘 목표를 다 채웠습니다. 원하는 양을 직접 정해 찾아보세요."
-              : "칼로리·단백질 목표와 가격, 거리를 정하면 교내 메뉴를 추천합니다."}
+              : "칼로리·단백질 목표와 가격, 거리를 정하면 교내 메뉴를 추천합니다."}</T>
         </p>
       </div>
       {href && (
@@ -109,10 +111,10 @@ function QuickSearch({ remaining, hasGoal }: { remaining: RemainingTargets; hasG
         </dl>
       )}
       <div className="flex flex-wrap gap-2">
-        {href && <ButtonLink href={href} size="lg"><Search data-icon="inline-start" />이대로 찾기</ButtonLink>}
+        {href && <ButtonLink href={href} size="lg"><Search data-icon="inline-start" /><T>이대로 찾기</T></ButtonLink>}
         <ButtonLink href="/search" size="lg" variant={href ? "outline" : "default"}>
           {href ? <SlidersHorizontal data-icon="inline-start" /> : <Search data-icon="inline-start" />}
-          {href ? "조건 정하기" : "메뉴 찾기"}
+          <T>{href ? "조건 정하기" : "메뉴 찾기"}</T>
         </ButtonLink>
       </div>
     </div>
@@ -122,7 +124,7 @@ function QuickSearch({ remaining, hasGoal }: { remaining: RemainingTargets; hasG
 function RemainingStat({ label, value, unit }: { label: string; value?: number; unit: string }) {
   return (
     <div className="flex flex-col gap-0.5 rounded-xl border bg-card px-4 py-3">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dt className="text-xs text-muted-foreground"><T>{label}</T></dt>
       <dd className="text-2xl font-bold tracking-tight tabular-nums">
         {value === undefined ? "—" : value.toLocaleString("ko-KR")}<span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span>
       </dd>

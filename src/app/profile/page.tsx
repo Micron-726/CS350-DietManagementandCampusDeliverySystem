@@ -5,6 +5,7 @@ import { requireAccount } from "@/lib/auth";
 import { dateInKorea } from "@/lib/korea-date";
 import { dietClient, goalTargets, hasCalculatedTarget, loadGoalOn, loadProfile } from "@/lib/diet/data";
 import { ProfileForm } from "./profile-form";
+import { T } from "@/components/i18n/t";
 
 export default function ProfilePage() {
   return (
@@ -23,7 +24,7 @@ async function ProfileSection() {
     loadProfile(supabase, account.id),
     loadGoalOn(supabase, account.id, dateInKorea()),
   ]);
-  if (profile.error || goal.error) return <ErrorMessage>신체 정보를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.</ErrorMessage>;
+  if (profile.error || goal.error) return <ErrorMessage><T>신체 정보를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.</T></ErrorMessage>;
 
   const current = goal.data && hasCalculatedTarget(goal.data)
     ? { goalMode: goal.data.goal_mode, adjustmentKcal: goal.data.adjustment_kcal, targets: goalTargets(goal.data) }

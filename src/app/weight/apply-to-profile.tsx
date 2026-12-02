@@ -14,6 +14,7 @@ import { dayLabel, nutrientNumber } from "@/lib/diet/labels";
 import { type GoalContext, recalculationChange } from "@/lib/diet/recalc-preview";
 import type { WeightPoint } from "@/lib/diet/weights";
 import { applyWeightToProfile, type ApplyState } from "./actions";
+import { T } from "@/components/i18n/t";
 
 const initialState: ApplyState = { savedAt: null, error: null, goalNotice: null };
 const koreaDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" });
@@ -43,7 +44,7 @@ export function ApplyToProfile({ latest, differs, profileWeightKg, profile, goal
     return state.savedAt ? (
       <Alert role="status">
         <CircleCheck />
-        <AlertDescription>신체 정보의 체중을 {nutrientNumber.format(latest.weightKg)} kg으로 바꿨습니다.{state.goalNotice && ` ${state.goalNotice}`}</AlertDescription>
+        <AlertDescription><T>{`신체 정보의 체중을 ${nutrientNumber.format(latest.weightKg)} kg으로 바꿨습니다.`}</T>{state.goalNotice && <> <T>{state.goalNotice}</T></>}</AlertDescription>
       </Alert>
     ) : null;
   }
@@ -51,10 +52,9 @@ export function ApplyToProfile({ latest, differs, profileWeightKg, profile, goal
   return (
     <Card>
       <CardHeader>
-        <CardTitle><h2>신체 정보에 반영할까요?</h2></CardTitle>
+        <CardTitle><h2><T>신체 정보에 반영할까요?</T></h2></CardTitle>
         <CardDescription>
-          최근 기록 {nutrientNumber.format(latest.weightKg)} kg ({dayLabel(koreaDay.format(new Date(latest.recordedAt)))}) ·
-          신체 정보 {profileWeightKg === null ? "체중 없음" : `${nutrientNumber.format(profileWeightKg)} kg`}
+          <T>{`최근 기록 ${nutrientNumber.format(latest.weightKg)} kg (${dayLabel(koreaDay.format(new Date(latest.recordedAt)))}) · 신체 정보 ${profileWeightKg === null ? "체중 없음" : `${nutrientNumber.format(profileWeightKg)} kg`}`}</T>
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -63,14 +63,14 @@ export function ApplyToProfile({ latest, differs, profileWeightKg, profile, goal
             <Field orientation="horizontal">
               <Switch id={switchId} name="recalculate" checked={recalculate} onCheckedChange={setRecalculate} disabled={pending} />
               <FieldContent>
-                <FieldLabel htmlFor={switchId}>목표도 새 추천값으로 바꾸기</FieldLabel>
-                <FieldDescription>새 추천: {change}. 끄면 지금 목표를 그대로 둡니다. 직접 입력한 목표는 바뀌지 않습니다.</FieldDescription>
+                <FieldLabel htmlFor={switchId}><T>목표도 새 추천값으로 바꾸기</T></FieldLabel>
+                <FieldDescription><T>{`새 추천: ${change}. 끄면 지금 목표를 그대로 둡니다. 직접 입력한 목표는 바뀌지 않습니다.`}</T></FieldDescription>
               </FieldContent>
             </Field>
           )}
           {state.error && <ErrorMessage>{state.error}</ErrorMessage>}
           <Button type="submit" variant="outline" className="self-start" disabled={pending}>
-            <UserRound data-icon="inline-start" />{pending ? "반영 중…" : "이 체중을 신체 정보에 반영"}
+            <UserRound data-icon="inline-start" /><T>{pending ? "반영 중…" : "이 체중을 신체 정보에 반영"}</T>
           </Button>
         </form>
       </CardContent>

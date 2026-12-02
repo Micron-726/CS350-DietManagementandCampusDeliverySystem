@@ -14,6 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { menuComponentLabels, nutritionLabels, type MenuComponentType, type NutritionSource } from "@/lib/menu";
 import { emptyLevel, type ComponentDraft, type LevelDraft } from "./draft";
+import { T } from "@/components/i18n/t";
 
 function NutritionField({ label, name, value, source, delta, onValue, onSource }: {
   label: string;
@@ -106,7 +107,7 @@ export function MenuForm({ item, initialComponents, action }: {
       <FieldSet disabled={busy} className="min-w-0 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle><h2>메뉴 정보</h2></CardTitle>
+            <CardTitle><h2><T>메뉴 정보</T></h2></CardTitle>
           </CardHeader>
           <CardContent>
             <FieldGroup>
@@ -120,11 +121,11 @@ export function MenuForm({ item, initialComponents, action }: {
                 <Field orientation="horizontal" className="max-w-fit self-end pb-2.5">
                   <Switch id={`${formId}-available`} name="available" checked={menu.available} disabled={busy}
                     onCheckedChange={(available) => updateMenu({ available })} />
-                  <FieldLabel htmlFor={`${formId}-available`}>판매 중</FieldLabel>
+                  <FieldLabel htmlFor={`${formId}-available`}><T>판매 중</T></FieldLabel>
                 </Field>
               </FieldGroup>
               <Field>
-                <FieldLabel htmlFor={`${formId}-description`}>설명</FieldLabel>
+                <FieldLabel htmlFor={`${formId}-description`}><T>설명</T></FieldLabel>
                 <Textarea id={`${formId}-description`} name="description" rows={3} maxLength={2000} value={menu.description}
                   onChange={(event) => updateMenu({ description: event.target.value })} />
               </Field>
@@ -135,7 +136,7 @@ export function MenuForm({ item, initialComponents, action }: {
                 <NutritionField label="단백질 (g)" name="protein" value={menu.protein} source={menu.proteinSource}
                   onValue={(protein) => updateMenu({ protein })} onSource={(proteinSource) => updateMenu({ proteinSource })} />
               </FieldGroup>
-              <p className="text-sm text-muted-foreground">영양 정보가 없으면 수치를 비워 두세요.</p>
+              <p className="text-sm text-muted-foreground"><T>영양 정보가 없으면 수치를 비워 두세요.</T></p>
             </FieldGroup>
           </CardContent>
         </Card>
@@ -143,19 +144,19 @@ export function MenuForm({ item, initialComponents, action }: {
         <section aria-labelledby="ingredient-options" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex flex-col gap-1">
-              <h2 id="ingredient-options" className="text-xl font-semibold">재료 및 양 옵션</h2>
-              <p className="max-w-xl text-sm text-muted-foreground">기본 옵션은 메뉴 가격과 영양에 포함됩니다. 다른 옵션에는 기본 대비 차이를 입력하세요.</p>
+              <h2 id="ingredient-options" className="text-xl font-semibold"><T>재료 및 양 옵션</T></h2>
+              <p className="max-w-xl text-sm text-muted-foreground"><T>기본 옵션은 메뉴 가격과 영양에 포함됩니다. 다른 옵션에는 기본 대비 차이를 입력하세요.</T></p>
             </div>
-            <Button type="button" variant="outline" onClick={addComponent}><Plus data-icon="inline-start" />재료 추가</Button>
+            <Button type="button" variant="outline" onClick={addComponent}><Plus data-icon="inline-start" /><T>재료 추가</T></Button>
           </div>
           {components.map((component) => (
             <Card key={component.key}>
               <CardHeader>
-                <CardTitle><h3>{component.name || "새 재료"}</h3></CardTitle>
-                <CardDescription>재료와 제공하는 양을 설정하세요.</CardDescription>
+                <CardTitle><h3><T>{component.name || "새 재료"}</T></h3></CardTitle>
+                <CardDescription><T>재료와 제공하는 양을 설정하세요.</T></CardDescription>
                 <CardAction>
                   <Button type="button" size="sm" variant="ghost" onClick={() => setComponents((current) => current.filter((entry) => entry.key !== component.key))}>
-                    <Trash2 data-icon="inline-start" />재료 삭제
+                    <Trash2 data-icon="inline-start" /><T>재료 삭제</T>
                   </Button>
                 </CardAction>
               </CardHeader>
@@ -173,7 +174,7 @@ export function MenuForm({ item, initialComponents, action }: {
                     const defaultId = `${formId}-default-${component.key}-${level.key}`;
                     return (
                       <FieldSet key={level.key} className="min-w-0 rounded-lg border px-3 pb-3 sm:px-4">
-                        <FieldLegend variant="label" className="flex items-center gap-2 px-1">양 옵션 {level.isDefault && <Badge variant="secondary">기본</Badge>}</FieldLegend>
+                        <FieldLegend variant="label" className="flex items-center gap-2 px-1"><T>양 옵션</T> {level.isDefault && <Badge variant="secondary"><T>기본</T></Badge>}</FieldLegend>
                         <FieldGroup>
                           <div className="flex flex-wrap items-end gap-3">
                             <div className="min-w-36 flex-1">
@@ -183,11 +184,11 @@ export function MenuForm({ item, initialComponents, action }: {
                             <Field orientation="horizontal" className="max-w-fit self-end pb-2">
                               <input id={defaultId} type="radio" name={`default-${component.key}`} checked={level.isDefault} className="size-4 accent-primary"
                                 onChange={() => setDefaultLevel(component, level)} />
-                              <FieldLabel htmlFor={defaultId}>기본</FieldLabel>
+                              <FieldLabel htmlFor={defaultId}><T>기본</T></FieldLabel>
                             </Field>
                             {!level.isDefault && <Button type="button" variant="ghost" onClick={() => changeComponent(component.key, (current) => ({
                               ...current, levels: current.levels.filter((entry) => entry.key !== level.key),
-                            }))}><Trash2 data-icon="inline-start" />옵션 삭제</Button>}
+                            }))}><Trash2 data-icon="inline-start" /><T>옵션 삭제</T></Button>}
                           </div>
                           {!level.isDefault && (
                             <FieldGroup className="grid gap-4 xl:grid-cols-[1fr_2fr_2fr]">
@@ -207,14 +208,14 @@ export function MenuForm({ item, initialComponents, action }: {
                   })}
                 </FieldGroup>
               </CardContent>
-              <CardFooter><Button type="button" variant="outline" onClick={() => addLevel(component)}><Plus data-icon="inline-start" />양 옵션 추가</Button></CardFooter>
+              <CardFooter><Button type="button" variant="outline" onClick={() => addLevel(component)}><Plus data-icon="inline-start" /><T>양 옵션 추가</T></Button></CardFooter>
             </Card>
           ))}
         </section>
         <input type="hidden" name="components" value={JSON.stringify(components)} />
         {error && <ErrorMessage>{error}</ErrorMessage>}
         <Button type="submit" size="lg" disabled={busy} className="self-start">
-          <Save data-icon="inline-start" />{busy ? "저장 중…" : "메뉴 저장"}
+          <Save data-icon="inline-start" /><T>{busy ? "저장 중…" : "메뉴 저장"}</T>
         </Button>
       </FieldSet>
     </form>

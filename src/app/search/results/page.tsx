@@ -11,6 +11,7 @@ import { searchMeals } from "@/lib/search";
 import type { Priority, SearchCriteria } from "@/lib/ranking";
 import MealCard from "./mealcard";
 import MapLoader from "./map-loader";
+import { T } from "@/components/i18n/t";
 
 type Params = Promise<Record<string, string | string[] | undefined>>;
 
@@ -90,8 +91,8 @@ async function Results({ searchParams }: { searchParams: Params }) {
     return (
       <>
         <PageHeading title="추천 메뉴" />
-        <ErrorMessage>칼로리나 단백질 목표를 하나 이상 입력해 주세요.</ErrorMessage>
-        <ButtonLink href={editHref(sp)} className="self-start"><SlidersHorizontal data-icon="inline-start" />조건 입력하기</ButtonLink>
+        <ErrorMessage><T>칼로리나 단백질 목표를 하나 이상 입력해 주세요.</T></ErrorMessage>
+        <ButtonLink href={editHref(sp)} className="self-start"><SlidersHorizontal data-icon="inline-start" /><T>조건 입력하기</T></ButtonLink>
       </>
     );
   }
@@ -132,25 +133,25 @@ async function Results({ searchParams }: { searchParams: Params }) {
   return (
     <>
       <PageHeading title="추천 메뉴" description={summary(criteria)}
-        action={<ButtonLink href={editHref(sp)} variant="outline"><SlidersHorizontal data-icon="inline-start" />조건 바꾸기</ButtonLink>} />
+        action={<ButtonLink href={editHref(sp)} variant="outline"><SlidersHorizontal data-icon="inline-start" /><T>조건 바꾸기</T></ButtonLink>} />
 
       {criteria.maxDistanceM !== undefined && !location && (
         <Alert>
           <MapPinOff />
-          <AlertDescription>위치가 설정되지 않아 거리 제한은 적용하지 않았습니다.</AlertDescription>
+          <AlertDescription><T>위치가 설정되지 않아 거리 제한은 적용하지 않았습니다.</T></AlertDescription>
         </Alert>
       )}
 
       {widenFactor > 1 && (
         <Alert>
           <Sparkles />
-          <AlertDescription>조건에 딱 맞는 메뉴가 부족해 허용 범위를 {widenFactor}배까지 넓혀 찾았습니다.</AlertDescription>
+          <AlertDescription><T>{`조건에 딱 맞는 메뉴가 부족해 허용 범위를 ${widenFactor}배까지 넓혀 찾았습니다.`}</T></AlertDescription>
         </Alert>
       )}
 
       {results.length === 0 ? (
         <ContentEmpty icon={SearchX} title="조건에 맞는 메뉴를 찾지 못했습니다." description="목표나 가격·거리 제한을 조금 바꿔 다시 찾아 보세요.">
-          <ButtonLink href={editHref(sp)}><SlidersHorizontal data-icon="inline-start" />조건 바꾸기</ButtonLink>
+          <ButtonLink href={editHref(sp)}><SlidersHorizontal data-icon="inline-start" /><T>조건 바꾸기</T></ButtonLink>
         </ContentEmpty>
       ) : (
         <>
@@ -189,12 +190,12 @@ export default function ResultsPage({
 }) {
   return (
     <PageMain>
-      <BackLink href="/search">메뉴 찾기</BackLink>
+      <BackLink href="/search"><T>메뉴 찾기</T></BackLink>
       <Suspense fallback={<PageLoading />}>
         <Results searchParams={searchParams} />
       </Suspense>
       <p className="text-xs text-muted-foreground">
-        추천은 참고용이며 전문 의료 상담을 대신하지 않습니다. 가게가 제공한 값이 아니면 추정값으로 표시합니다.
+        <T>추천은 참고용이며 전문 의료 상담을 대신하지 않습니다. 가게가 제공한 값이 아니면 추정값으로 표시합니다.</T>
       </p>
     </PageMain>
   );

@@ -17,6 +17,7 @@ import { maxBagQuantity } from "@/lib/bag";
 import { addToBag } from "@/lib/bag-storage";
 import { defaultLevel, menuTotals, showPrice, won, type MenuItem } from "@/lib/menu";
 import { cn } from "@/lib/utils";
+import { T } from "@/components/i18n/t";
 
 const extraNutritionLabels = {
   carbsG: ["탄수화물", "g"], fatG: ["지방", "g"], sugarG: ["당류", "g"],
@@ -47,7 +48,7 @@ export function MenuOptions({ item, bagCustomerId }: { item: MenuItem; bagCustom
       <div className="flex min-w-0 flex-col gap-5">
         {components.length > 0 && (
           <Card>
-            <CardHeader><CardTitle><h2>재료 및 양 옵션</h2></CardTitle></CardHeader>
+            <CardHeader><CardTitle><h2><T>재료 및 양 옵션</T></h2></CardTitle></CardHeader>
             <CardContent>
               <FieldGroup>
                 {components.map((component, index) => {
@@ -56,7 +57,7 @@ export function MenuOptions({ item, bagCustomerId }: { item: MenuItem; bagCustom
                     <Field key={component.id}>
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-medium">{component.name}</span>
-                        <Badge variant="secondary">{level.label}</Badge>
+                        <Badge variant="secondary"><T>{level.label}</T></Badge>
                       </div>
                       {component.levels.length > 1 && (
                         <Slider min={0} max={component.levels.length - 1} value={[portionIndex[component.id]]}
@@ -75,14 +76,14 @@ export function MenuOptions({ item, bagCustomerId }: { item: MenuItem; bagCustom
         )}
         <Card>
           <CardHeader>
-            <CardTitle><h2>영양 정보</h2></CardTitle>
-            <CardDescription>{serving} 기준</CardDescription>
+            <CardTitle><h2><T>영양 정보</T></h2></CardTitle>
+            <CardDescription><T>{`${serving} 기준`}</T></CardDescription>
           </CardHeader>
           <CardContent aria-live="polite" className="flex flex-col gap-4">
             <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2">
-              <dt className="text-muted-foreground">가격</dt><dd className="text-right font-medium">{showPrice(total.price)}</dd>
-              <dt className="text-muted-foreground">열량</dt><dd className="text-right"><NutritionValue value={total.kcal.value} unit="kcal" source={total.kcal.source} /></dd>
-              <dt className="text-muted-foreground">단백질</dt><dd className="text-right"><NutritionValue value={total.protein.value} unit="g" source={total.protein.source} /></dd>
+              <dt className="text-muted-foreground"><T>가격</T></dt><dd className="text-right font-medium"><T>{showPrice(total.price)}</T></dd>
+              <dt className="text-muted-foreground"><T>열량</T></dt><dd className="text-right"><NutritionValue value={total.kcal.value} unit="kcal" source={total.kcal.source} /></dd>
+              <dt className="text-muted-foreground"><T>단백질</T></dt><dd className="text-right"><NutritionValue value={total.protein.value} unit="g" source={total.protein.source} /></dd>
             </dl>
             {showExtras && <><Separator /><dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2">
               {(Object.keys(extraNutritionLabels) as (keyof typeof extraNutritionLabels)[]).map((key) => {
@@ -90,7 +91,7 @@ export function MenuOptions({ item, bagCustomerId }: { item: MenuItem; bagCustom
                 const [label, unit] = extraNutritionLabels[key];
                 return value === undefined ? null : (
                   <div key={key} className="contents">
-                    <dt className="text-muted-foreground">{label}</dt><dd className="text-right tabular-nums">{value} {unit}</dd>
+                    <dt className="text-muted-foreground"><T>{label}</T></dt><dd className="text-right tabular-nums">{value} {unit}</dd>
                   </div>
                 );
               })}
@@ -101,8 +102,8 @@ export function MenuOptions({ item, bagCustomerId }: { item: MenuItem; bagCustom
       {bagCustomerId ? (
         <Card className="md:sticky md:top-6">
           <CardHeader>
-            <CardTitle><h2>주문 옵션</h2></CardTitle>
-            <CardDescription>수량을 선택해 장바구니에 담으세요.</CardDescription>
+            <CardTitle><h2><T>주문 옵션</T></h2></CardTitle>
+            <CardDescription><T>수량을 선택해 장바구니에 담으세요.</T></CardDescription>
           </CardHeader>
           <CardContent>
             <FieldGroup>
@@ -110,7 +111,7 @@ export function MenuOptions({ item, bagCustomerId }: { item: MenuItem; bagCustom
                 onChange={(event) => setQuantity(event.target.value)} />
               {feedback && (feedback.error ? <ErrorMessage>{feedback.error}</ErrorMessage> : (
                 <Alert role="status">
-                  <CheckCircle2 /><AlertDescription>장바구니에 담았습니다. <Link href="/bag">장바구니 보기</Link></AlertDescription>
+                  <CheckCircle2 /><AlertDescription><T>장바구니에 담았습니다.</T> <Link href="/bag"><T>장바구니 보기</T></Link></AlertDescription>
                 </Alert>
               ))}
             </FieldGroup>
@@ -118,15 +119,15 @@ export function MenuOptions({ item, bagCustomerId }: { item: MenuItem; bagCustom
           <CardFooter className="flex-col items-stretch gap-3">
             {total.price !== null && (
               <dl aria-live="polite" className="flex items-center justify-between gap-3">
-                <dt className="font-medium">총액</dt>
+                <dt className="font-medium"><T>총액</T></dt>
                 <dd className="text-lg font-semibold tabular-nums">{won.format(total.price * (Number(quantity) || 0))}</dd>
               </dl>
             )}
-            <Button type="submit" size="lg"><ShoppingBag data-icon="inline-start" />장바구니에 담기</Button>
+            <Button type="submit" size="lg"><ShoppingBag data-icon="inline-start" /><T>장바구니에 담기</T></Button>
           </CardFooter>
         </Card>
       ) : (
-        <Alert role="note"><Info /><AlertDescription>이 메뉴는 앱에서 주문할 수 없습니다.</AlertDescription></Alert>
+        <Alert role="note"><Info /><AlertDescription><T>이 메뉴는 앱에서 주문할 수 없습니다.</T></AlertDescription></Alert>
       )}
     </form>
   );

@@ -12,6 +12,7 @@ import { dayLabel, goalModeLabels, kcalNumber, targetSourceLabels } from "@/lib/
 import { type GoalRow, goalTargets, hasCalculatedTarget, profileFields } from "@/lib/diet/rows";
 import { GoalForm } from "./goal-form";
 import { RecommendationBanner } from "./recommendation-banner";
+import { T } from "@/components/i18n/t";
 
 export default function GoalsPage() {
   return (
@@ -20,7 +21,7 @@ export default function GoalsPage() {
       <Suspense fallback={<PageLoading />}><GoalsSection /></Suspense>
       <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        목표와 추천값은 참고용이며 전문 의료 상담을 대신하지 않습니다.
+        <T>목표와 추천값은 참고용이며 전문 의료 상담을 대신하지 않습니다.</T>
       </p>
     </PageMain>
   );
@@ -32,7 +33,7 @@ async function GoalsSection() {
   const supabase = await dietClient();
   const today = dateInKorea();
   const [profile, goal] = await Promise.all([loadProfile(supabase, account.id), loadGoalOn(supabase, account.id, today)]);
-  if (profile.error || goal.error) return <ErrorMessage>목표 정보를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.</ErrorMessage>;
+  if (profile.error || goal.error) return <ErrorMessage><T>목표 정보를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.</T></ErrorMessage>;
 
   return (
     <>
@@ -52,8 +53,8 @@ function CurrentGoal({ goal }: { goal: GoalRow }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle><h2>현재 목표</h2></CardTitle>
-        <CardDescription>{dayLabel(goal.effective_from)}부터 적용 · {mode}</CardDescription>
+        <CardTitle><h2><T>현재 목표</T></h2></CardTitle>
+        <CardDescription><T>{`${dayLabel(goal.effective_from)}부터 적용 · ${mode}`}</T></CardDescription>
       </CardHeader>
       <CardContent>
         <dl className="grid gap-4 sm:grid-cols-2">
@@ -69,7 +70,7 @@ function TargetTile({ label, value, source }: { label: string; value: string; so
   return (
     <div className="flex flex-col gap-1 rounded-lg border p-4">
       <dt className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-        {label}<Badge variant={source === "custom" ? "outline" : "secondary"}>{targetSourceLabels[source]}</Badge>
+        <T>{label}</T><Badge variant={source === "custom" ? "outline" : "secondary"}><T>{targetSourceLabels[source]}</T></Badge>
       </dt>
       <dd className="text-2xl font-bold tabular-nums">{value}</dd>
     </div>

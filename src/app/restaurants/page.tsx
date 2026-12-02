@@ -8,6 +8,7 @@ import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } 
 import { db } from "@/db";
 import { requireAccount } from "@/lib/auth";
 import { supportsDemoOrdering } from "@/lib/menu-data";
+import { T } from "@/components/i18n/t";
 
 export default function Page() {
   return (
@@ -46,13 +47,13 @@ async function RestaurantList() {
                       <CardTitle><h2 className="font-semibold">{restaurant.name}</h2></CardTitle>
                       <CardDescription className="flex items-start gap-1.5">
                         <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                        {restaurant.address ?? restaurant.campusArea ?? "위치 정보 없음"}
+                        <T>{restaurant.address ?? restaurant.campusArea ?? "위치 정보 없음"}</T>
                       </CardDescription>
                       <CardAction><ArrowUpRight className="size-4 text-muted-foreground transition group-hover/restaurant:text-primary" aria-hidden="true" /></CardAction>
                     </CardHeader>
                     <CardFooter className="mt-auto justify-between gap-3">
-                      <Badge variant={orderable ? "secondary" : "outline"}>{orderable ? "모의 주문 가능" : "메뉴 조회"}</Badge>
-                      <span className="text-xs font-medium text-muted-foreground">메뉴 보기</span>
+                      <Badge variant={orderable ? "secondary" : "outline"}><T>{orderable ? "모의 주문 가능" : "메뉴 조회"}</T></Badge>
+                      <span className="text-xs font-medium text-muted-foreground"><T>메뉴 보기</T></span>
                     </CardFooter>
                   </Card>
                 </Link>

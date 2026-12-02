@@ -7,6 +7,7 @@ import { ContentEmpty, PageHeading, PageLoading } from "@/components/page-ui";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireAccount } from "@/lib/auth";
 import { storePath } from "./restaurant-links";
+import { T } from "@/components/i18n/t";
 
 export default function StorePage() {
   return <Suspense fallback={<PageLoading />}><StoreHome /></Suspense>;
@@ -31,8 +32,8 @@ async function StoreHome() {
                   </CardDescription>
                 </CardHeader>
                 <CardFooter className="mt-auto flex-wrap gap-2">
-                  <ButtonLink href={storePath("/store/menu", restaurant.id)}><LayoutGrid data-icon="inline-start" />메뉴 관리</ButtonLink>
-                  <ButtonLink href={storePath("/store/orders", restaurant.id)} variant="outline"><ClipboardList data-icon="inline-start" />주문 관리</ButtonLink>
+                  <ButtonLink href={storePath("/store/menu", restaurant.id)}><LayoutGrid data-icon="inline-start" /><T>메뉴 관리</T></ButtonLink>
+                  <ButtonLink href={storePath("/store/orders", restaurant.id)} variant="outline"><ClipboardList data-icon="inline-start" /><T>주문 관리</T></ButtonLink>
                 </CardFooter>
               </Card>
             </li>

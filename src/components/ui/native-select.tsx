@@ -1,6 +1,9 @@
+"use client"
+
 import * as React from "react"
 import { cn } from "cn"
 import { ChevronDownIcon } from "lucide-react"
+import { useT } from "@/components/i18n/use-lang"
 
 type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
   size?: "sm" | "default"
@@ -33,14 +36,19 @@ function NativeSelect({
 
 function NativeSelectOption({
   className,
+  children,
   ...props
 }: React.ComponentProps<"option">) {
+  // <option> can only hold text, so it is translated here rather than with <T>.
+  const t = useT()
   return (
     <option
       data-slot="native-select-option"
       className={cn("bg-[Canvas] text-[CanvasText]", className)}
       {...props}
-    />
+    >
+      {typeof children === "string" ? t(children) : children}
+    </option>
   )
 }
 

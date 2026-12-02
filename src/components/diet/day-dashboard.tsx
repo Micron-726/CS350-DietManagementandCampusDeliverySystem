@@ -5,6 +5,7 @@ import { dayLabel, goalModeLabels } from "@/lib/diet/labels";
 import type { DayTotals } from "@/lib/diet/meals";
 import type { GoalRow } from "@/lib/diet/rows";
 import { ProgressRing } from "./progress-ring";
+import { T } from "@/components/i18n/t";
 
 /**
  * One day's calorie and protein progress (FR-08..11, IR-01, NFR-14). Shown on the home page (today)
@@ -30,12 +31,12 @@ export function DayDashboard({ date, today, goal, firstGoalDate, totals, heading
   return (
     <Card>
       <CardHeader>
-        <CardTitle><Heading>{isToday ? "오늘의 식단" : `${dayLabel(date)} 식단`}</Heading></CardTitle>
-        <CardDescription>{goalNote} · 기록 {totals.count}건</CardDescription>
+        <CardTitle><Heading><T>{isToday ? "오늘의 식단" : `${dayLabel(date)} 식단`}</T></Heading></CardTitle>
+        <CardDescription><T>{`${goalNote} · 기록 ${totals.count}건`}</T></CardDescription>
         <CardAction className="flex flex-wrap justify-end gap-1">
-          <ButtonLink href="/goals" variant="ghost" size="sm"><Settings2 data-icon="inline-start" />목표</ButtonLink>
-          <ButtonLink href="/profile" variant="ghost" size="sm"><UserRound data-icon="inline-start" />신체 정보</ButtonLink>
-          <ButtonLink href="/weight" variant="ghost" size="sm"><Scale data-icon="inline-start" />체중</ButtonLink>
+          <ButtonLink href="/goals" variant="ghost" size="sm"><Settings2 data-icon="inline-start" /><T>목표</T></ButtonLink>
+          <ButtonLink href="/profile" variant="ghost" size="sm"><UserRound data-icon="inline-start" /><T>신체 정보</T></ButtonLink>
+          <ButtonLink href="/weight" variant="ghost" size="sm"><Scale data-icon="inline-start" /><T>체중</T></ButtonLink>
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
@@ -46,10 +47,10 @@ export function DayDashboard({ date, today, goal, firstGoalDate, totals, heading
         <Notes totals={totals} />
         {(!goal && !firstGoalDate) || diaryLink ? (
           <div className="flex flex-wrap gap-2">
-            {!goal && !firstGoalDate && <ButtonLink href="/goals"><Target data-icon="inline-start" />목표 설정하기</ButtonLink>}
+            {!goal && !firstGoalDate && <ButtonLink href="/goals"><Target data-icon="inline-start" /><T>목표 설정하기</T></ButtonLink>}
             {diaryLink && (
               <ButtonLink href={isToday ? "/diary" : `/diary?date=${date}`} variant={goal || firstGoalDate ? "default" : "outline"}>
-                <NotebookPen data-icon="inline-start" />식사 기록하기
+                <NotebookPen data-icon="inline-start" /><T>식사 기록하기</T>
               </ButtonLink>
             )}
           </div>
@@ -71,7 +72,7 @@ function Notes({ totals }: { totals: DayTotals }) {
   if (!notes.length) return null;
   return (
     <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
-      {notes.map((note) => <li key={note}>{note}</li>)}
+      {notes.map((note) => <li key={note}><T>{note}</T></li>)}
     </ul>
   );
 }

@@ -9,6 +9,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Priority } from "@/lib/ranking";
 import LocationButton from "./locationbutton";
+import { T } from "@/components/i18n/t";
 
 export type SearchDefaults = {
   kcal?: number;
@@ -39,22 +40,22 @@ export function SearchForm({ defaults }: { defaults: SearchDefaults }) {
     <form action="/search/results" method="get" className="grid items-start gap-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <Card>
         <CardHeader>
-          <CardTitle><h2>목표</h2></CardTitle>
-          <CardDescription>칼로리나 단백질 중 하나만 적어도 됩니다. 비슷한 메뉴까지 찾아 드립니다.</CardDescription>
+          <CardTitle><h2><T>목표</T></h2></CardTitle>
+          <CardDescription><T>칼로리나 단백질 중 하나만 적어도 됩니다. 비슷한 메뉴까지 찾아 드립니다.</T></CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup>
             <NumberField id="kcal" label="칼로리" unit="kcal" step={10} defaultValue={defaults.kcal} />
             <NumberField id="protein" label="단백질" unit="g" step={1} defaultValue={defaults.protein} />
-            {defaults.note && <FieldDescription>{defaults.note}</FieldDescription>}
+            {defaults.note && <FieldDescription><T>{defaults.note}</T></FieldDescription>}
           </FieldGroup>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle><h2>조건</h2></CardTitle>
-          <CardDescription>비워 두면 제한하지 않습니다.</CardDescription>
+          <CardTitle><h2><T>조건</T></h2></CardTitle>
+          <CardDescription><T>비워 두면 제한하지 않습니다.</T></CardDescription>
         </CardHeader>
         <CardContent>
           <FieldGroup>
@@ -64,23 +65,23 @@ export function SearchForm({ defaults }: { defaults: SearchDefaults }) {
               <LocationButton />
             </Field>
             <Field>
-              <FieldLabel id="priority-label">가장 중요한 것</FieldLabel>
+              <FieldLabel id="priority-label"><T>가장 중요한 것</T></FieldLabel>
               <input type="hidden" name="priority" value={priority} />
               <ToggleGroup aria-labelledby="priority-label" variant="outline" spacing={0} className="w-full"
                 value={[priority]}
                 onValueChange={(value) => { if (value[0]) setPriority(value[0] as Priority); }}>
                 {priorities.map((option) => (
                   <ToggleGroupItem key={option.value} value={option.value} className="flex-1 aria-pressed:bg-primary aria-pressed:text-primary-foreground">
-                    {option.label}
+                    <T>{option.label}</T>
                   </ToggleGroupItem>
                 ))}
               </ToggleGroup>
-              <FieldDescription className="break-keep">균형은 Team 12 공식 그대로, 나머지는 고른 항목을 더 중요하게 봅니다.</FieldDescription>
+              <FieldDescription className="break-keep"><T>균형은 Team 12 공식 그대로, 나머지는 고른 항목을 더 중요하게 봅니다.</T></FieldDescription>
             </Field>
           </FieldGroup>
         </CardContent>
         <CardFooter>
-          <Button type="submit" size="lg" className="w-full"><Search data-icon="inline-start" />메뉴 찾기</Button>
+          <Button type="submit" size="lg" className="w-full"><Search data-icon="inline-start" /><T>메뉴 찾기</T></Button>
         </CardFooter>
       </Card>
     </form>
@@ -92,11 +93,11 @@ function NumberField({ id, label, unit, step, defaultValue }: {
 }) {
   return (
     <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}><T>{label}</T></FieldLabel>
       <InputGroup>
         <InputGroupInput id={id} name={id} type="number" inputMode="numeric" min={0} step={step}
           defaultValue={defaultValue} className="tabular-nums" />
-        <InputGroupAddon align="inline-end"><InputGroupText>{unit}</InputGroupText></InputGroupAddon>
+        <InputGroupAddon align="inline-end"><InputGroupText><T>{unit}</T></InputGroupText></InputGroupAddon>
       </InputGroup>
     </Field>
   );

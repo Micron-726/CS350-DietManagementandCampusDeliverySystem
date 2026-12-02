@@ -13,6 +13,7 @@ import { orderLinesByLink } from "@/lib/diet/order-data";
 import { DateNav } from "./date-nav";
 import { MealForm } from "./meal-form";
 import { MealItem } from "./meal-item";
+import { T } from "@/components/i18n/t";
 
 export default function DiaryPage({ searchParams }: PageProps<"/diary">) {
   return (
@@ -44,12 +45,12 @@ async function Diary({ searchParams }: Pick<PageProps<"/diary">, "searchParams">
     // Keyed by date so forms start fresh on every day.
     <div key={date} className="flex flex-col gap-6">
       <DateNav date={date} today={today} />
-      {error || !meals ? <ErrorMessage>식사 기록을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.</ErrorMessage> : (
+      {error || !meals ? <ErrorMessage><T>식사 기록을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.</T></ErrorMessage> : (
         <>
           <DayDashboard date={date} today={today} goal={goal.data} firstGoalDate={firstGoal.data?.effective_from ?? null}
             totals={dayTotals(meals.map((meal) => ({ kcal: meal.kcal, proteinG: meal.protein_g })))} />
           <section aria-labelledby="meal-list" className="flex flex-col gap-3">
-            <h2 id="meal-list" className="text-xl font-bold tracking-tight">기록한 식사</h2>
+            <h2 id="meal-list" className="text-xl font-bold tracking-tight"><T>기록한 식사</T></h2>
             {meals.length ? (
               <ul className="flex flex-col gap-3">
                 {meals.map((meal) => (
@@ -62,8 +63,8 @@ async function Diary({ searchParams }: Pick<PageProps<"/diary">, "searchParams">
       )}
       <Card>
         <CardHeader>
-          <CardTitle><h2>식사 추가</h2></CardTitle>
-          <CardDescription>{dayLabel(date)}에 먹은 음식을 기록합니다.</CardDescription>
+          <CardTitle><h2><T>식사 추가</T></h2></CardTitle>
+          <CardDescription><T>{`${dayLabel(date)}에 먹은 음식을 기록합니다.`}</T></CardDescription>
         </CardHeader>
         <CardContent>
           <MealForm mode="add" today={today}

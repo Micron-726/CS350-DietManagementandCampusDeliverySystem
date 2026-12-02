@@ -11,6 +11,7 @@ import { mealTypeLabels } from "@/lib/diet/labels";
 import { MEAL_TYPES, timeInKorea } from "@/lib/diet/meals";
 import { MEAL_LIMITS } from "@/lib/diet/validation";
 import { addMeal, type MealState, updateMeal } from "./actions";
+import { T } from "@/components/i18n/t";
 
 export type MealValues = { name: string; date: string; time: string; mealType: string; kcal: string; proteinG: string };
 
@@ -71,9 +72,9 @@ export function MealForm(props: Props) {
       {state.error && <ErrorMessage>{state.error}</ErrorMessage>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>
-          {pending ? "저장 중…" : props.mode === "add" ? "기록 추가" : "수정 저장"}
+          <T>{pending ? "저장 중…" : props.mode === "add" ? "기록 추가" : "수정 저장"}</T>
         </Button>
-        {props.mode === "edit" && <Button type="button" variant="ghost" onClick={props.onDone} disabled={pending}>취소</Button>}
+        {props.mode === "edit" && <Button type="button" variant="ghost" onClick={props.onDone} disabled={pending}><T>취소</T></Button>}
       </div>
     </form>
   );

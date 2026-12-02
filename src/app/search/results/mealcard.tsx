@@ -10,6 +10,8 @@ import { Slider } from "@/components/ui/slider";
 import { won } from "@/lib/menu";
 import type { ComponentOptions, RankedResult, Violation } from "@/lib/ranking";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n/use-lang";
+import { T } from "@/components/i18n/t";
 
 type Props = {
   rank: number;
@@ -29,6 +31,7 @@ const violationLabels: Record<Violation, string> = {
 const number = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 });
 
 export default function MealCard({ rank, result, restaurantName, targetKcal, targetProteinG }: Props) {
+  const t = useT();
   const meal = result.candidate;
   const comps = meal.components.filter((c) => c.levels.length > 0);
 
@@ -69,14 +72,14 @@ export default function MealCard({ rank, result, restaurantName, targetKcal, tar
           </CardDescription>
           <CardTitle>
             <h2 className="flex items-baseline gap-2">
-              <span className="text-muted-foreground tabular-nums" aria-label={`${rank}위`}>{rank}</span>
+              <span className="text-muted-foreground tabular-nums" aria-label={t(`${rank}위`)}>{rank}</span>
               <span>{meal.name}</span>
             </h2>
           </CardTitle>
           <CardAction>
             {!changed && (result.violations.length === 0
-              ? <Badge>조건 충족</Badge>
-              : <Badge variant="destructive">{result.violations.map((v) => violationLabels[v]).join(" · ")}</Badge>)}
+              ? <Badge><T>조건 충족</T></Badge>
+              : <Badge variant="destructive"><T>{result.violations.map((v) => violationLabels[v]).join(" · ")}</T></Badge>)}
           </CardAction>
         </CardHeader>
 
@@ -99,7 +102,7 @@ export default function MealCard({ rank, result, restaurantName, targetKcal, tar
                   <Field key={comp.componentId} className="gap-2">
                     <div className="flex items-center justify-between gap-2 text-sm">
                       <span>{name}</span>
-                      <Badge variant="secondary">{level.label}</Badge>
+                      <Badge variant="secondary"><T>{level.label}</T></Badge>
                     </div>
                     {/* a slider only makes sense with 2 or more levels (FR-29) */}
                     {comp.levels.length > 1 && (
@@ -119,10 +122,10 @@ export default function MealCard({ rank, result, restaurantName, targetKcal, tar
 
         <CardFooter className="mt-auto flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs text-muted-foreground">
-            {result.exact ? "영양 정보: 가게 제공" : "영양 정보: 추정값"}
+            <T>{result.exact ? "영양 정보: 가게 제공" : "영양 정보: 추정값"}</T>
           </span>
           <ButtonLink href={`/restaurants/${meal.restaurantId}/${meal.menuItemId}`} variant="outline" size="sm">
-            메뉴 보고 주문하기<ArrowRight data-icon="inline-end" />
+            <T>메뉴 보고 주문하기</T><ArrowRight data-icon="inline-end" />
           </ButtonLink>
         </CardFooter>
       </Card>
@@ -137,9 +140,9 @@ function sourceLabel(exact: boolean) {
 function Stat({ label, value, note }: { label: string; value: string | null; note?: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dt className="text-xs text-muted-foreground"><T>{label}</T></dt>
       <dd className={cn("font-semibold tabular-nums", value === null && "text-muted-foreground")}>{value ?? "—"}</dd>
-      {note && <dd className="text-xs text-muted-foreground tabular-nums">{note}</dd>}
+      {note && <dd className="text-xs text-muted-foreground tabular-nums"><T>{note}</T></dd>}
     </div>
   );
 }

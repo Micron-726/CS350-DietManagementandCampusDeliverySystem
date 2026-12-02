@@ -11,6 +11,7 @@ import { isUuid } from "@/lib/menu";
 import { dateInKorea } from "@/lib/korea-date";
 import { loadMenuItem, supportsDemoOrdering } from "@/lib/menu-data";
 import { MenuOptions } from "./menu-options";
+import { T } from "@/components/i18n/t";
 
 type Props = Pick<PageProps<"/restaurants/[restaurantId]/[itemId]">, "params">;
 
@@ -36,19 +37,19 @@ async function MenuDetails({ params }: Props) {
     ? account.id : null;
   return (
     <>
-      <BackLink href={`/restaurants/${restaurantId}`}>{restaurant.name} 메뉴</BackLink>
+      <BackLink href={`/restaurants/${restaurantId}`}>{`${restaurant.name} 메뉴`}</BackLink>
       <div className="flex flex-col gap-3">
         <PageHeading title={item.name} />
         {(item.category || item.serviceDate) && (
           <div className="flex flex-wrap items-center gap-2">
-            {item.category && <Badge variant="secondary">{item.category}</Badge>}
+            {item.category && <Badge variant="secondary"><T>{item.category}</T></Badge>}
             {item.serviceDate && <time className="text-sm text-muted-foreground" dateTime={item.serviceDate}>{item.serviceDate}</time>}
           </div>
         )}
         {item.description && <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{item.description}</p>}
         {item.sourceUrl && (
           <ButtonLink href={item.sourceUrl} size="sm" variant="outline" className="self-start">
-            KAIST 공식 식단<ExternalLink data-icon="inline-end" />
+            <T>KAIST 공식 식단</T><ExternalLink data-icon="inline-end" />
           </ButtonLink>
         )}
       </div>

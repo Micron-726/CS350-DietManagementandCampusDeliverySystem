@@ -74,3 +74,9 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* Language switch (see src/components/i18n): <T> renders both languages; show the chosen one. */
+:root[data-lang="en"] [data-l="ko"],
+:root:not([data-lang="en"]) [data-l="en"] {
+  display: none !important;
+}

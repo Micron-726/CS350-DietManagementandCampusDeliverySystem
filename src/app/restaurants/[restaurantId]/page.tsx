@@ -10,6 +10,7 @@ import { db } from "@/db";
 import { requireAccount } from "@/lib/auth";
 import { isUuid } from "@/lib/menu";
 import { menuPeriodOrder, menuServedOn, supportsDemoOrdering } from "@/lib/menu-data";
+import { T } from "@/components/i18n/t";
 
 export default function Page({ params }: PageProps<"/restaurants/[restaurantId]">) {
   return (
@@ -44,17 +45,18 @@ async function RestaurantMenu({ params }: Pick<PageProps<"/restaurants/[restaura
 
   return (
     <>
-      <BackLink href="/restaurants">식당 목록</BackLink>
+      <BackLink href="/restaurants"><T>식당 목록</T></BackLink>
       <PageHeading title={restaurant.name} description={location && (
         <span className="inline-flex items-start gap-1.5"><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{location}</span>
       )} />
       {(!restaurant.acceptingOrders || !supportsDemoOrdering(restaurant.provider)) && (
-        <Alert role="note"><Info /><AlertDescription>이 식당은 메뉴 조회만 가능합니다.</AlertDescription></Alert>
+        <Alert role="note"><Info /><AlertDescription><T>이 식당은 메뉴 조회만 가능합니다.</T></AlertDescription></Alert>
       )}
       {categories.size > 1 && (
-        <nav aria-label="메뉴 분류" className="flex flex-wrap gap-2">
+        <nav aria-labelledby="menu-categories" className="flex flex-wrap gap-2">
+          <span id="menu-categories" className="sr-only"><T>메뉴 분류</T></span>
           {[...categories.keys()].map((category, index) => (
-            <a key={category} href={`#category-${index}`} className={buttonVariants({ variant: "outline" })}>{category}</a>
+            <a key={category} href={`#category-${index}`} className={buttonVariants({ variant: "outline" })}><T>{category}</T></a>
           ))}
         </nav>
       )}
@@ -62,7 +64,7 @@ async function RestaurantMenu({ params }: Pick<PageProps<"/restaurants/[restaura
         <div className="flex flex-col gap-8">
           {[...categories].map(([category, items], index) => (
             <section key={category} id={`category-${index}`} className="flex scroll-mt-6 flex-col gap-3">
-              <h2 className="text-xl font-semibold tracking-tight">{category}</h2>
+              <h2 className="text-xl font-semibold tracking-tight"><T>{category}</T></h2>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {items.map((item) => <MenuListCard key={item.id} restaurantId={restaurantId} item={item} />)}
               </ul>
