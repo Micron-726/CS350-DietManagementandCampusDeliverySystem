@@ -126,6 +126,13 @@ stacked on each other, so they came in without conflicts. `feature/search-rankin
   page. Before, menus from past days would also show up.
 - Added the shadcn `toggle-group` component for the search priority.
 
+**English / Korean (added 2026-12-02)**
+
+- The whole UI can be switched between English and Korean with the button in the header
+  (EN / 한국어). The first visit follows the browser language. See [Languages](#languages).
+- The account delete box accepts `delete` as well as `탈퇴`.
+- Menu, restaurant and ingredient names stay as the data has them (mostly Korean).
+
 ### Not done yet
 
 - App-wide "not medical advice" notice (OR-01) and help pages (SRS 2.6). For now the notice is only
@@ -181,6 +188,7 @@ change goes through a migration.
 | `npx eslint .` | Lint |
 | `npx tsc --noEmit` | Type-check only |
 | `npm test` | Ranking, diet and cafeteria tests |
+| `npm run i18n:check` | List Korean UI text that has no English yet |
 | `npm run cafeteria:sync` | Load today's KAIST cafeteria menus into the database in `.env.local` |
 
 ### Database
@@ -428,6 +436,25 @@ can create it with `npm run cafeteria:account` and the account credentials from 
 4. Add the job login’s connection string as the GitHub Actions secret `CAFETERIA_DATABASE_URL`.
    For the Supabase shared pooler, use `kaist_cafeteria_worker.<project-ref>` as the username and require SSL.
    The workflow runs daily at 06:17 Korea time. Run **Sync KAIST cafeteria menus** manually in Actions for the first import.
+
+## Languages
+
+The UI has English and Korean, switched with the header button and kept in the `lang` cookie.
+The source text stays Korean; English comes from one dictionary, `src/lib/i18n/en.ts`.
+
+| Where the text is | What to write |
+|---|---|
+| JSX text | `<T>저장</T>` (from `@/components/i18n/t`) |
+| JSX text with values | ``<T>{`기록 ${n}건`}</T>`` and a pattern in `EN_PATTERNS`, or ``<T en={`${n} entries`}>{`기록 ${n}건`}</T>`` |
+| Attributes (`placeholder`, `aria-label`), `<option>` text, chart labels | `const t = useT()` then `t("…")` (client components) |
+| Props of shared components (`InputField`, `TextField`, `PageHeading`, `ContentEmpty`, `ErrorMessage`, `AuthFrame`, …) | plain Korean strings; they translate them |
+| Messages from server actions and validation | return Korean as before; they are shown through the components above |
+
+After adding Korean UI text, add its English to `EN` in `src/lib/i18n/en.ts` and run
+`npm run i18n:check`. It lists any Korean text without English.
+
+`<T>` renders both languages and CSS shows the chosen one, so it works in server components and
+in the static parts of a page without reading cookies.
 
 ## Data access
 
