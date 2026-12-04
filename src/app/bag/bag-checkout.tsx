@@ -45,8 +45,8 @@ export function BagCheckout({ customerId }: { customerId: string }) {
 
   useEffect(() => {
     if (response && "orderId" in response) {
-      finishBagCheckout(customerId, response.requestId, response.declined);
-      if (!response.declined) router.replace(`/orders#${response.orderId}`);
+      const finished = finishBagCheckout(customerId, response.requestId, response.declined);
+      if (finished && !response.declined) router.replace(`/orders#${response.orderId}`);
     }
   }, [customerId, response, router]);
 

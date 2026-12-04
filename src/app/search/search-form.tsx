@@ -2,10 +2,12 @@
 
 import { Search } from "lucide-react";
 import { useState } from "react";
+import { useT } from "@/components/i18n/use-lang";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
+import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Priority } from "@/lib/ranking";
 import LocationButton from "./locationbutton";
@@ -45,8 +47,8 @@ export function SearchForm({ defaults }: { defaults: SearchDefaults }) {
         </CardHeader>
         <CardContent>
           <FieldGroup>
-            <NumberField id="kcal" label="칼로리" unit="kcal" step={10} defaultValue={defaults.kcal} />
-            <NumberField id="protein" label="단백질" unit="g" step={1} defaultValue={defaults.protein} />
+            <NumberField id="kcal" label="칼로리" unit="kcal" step={10} sliderMax={2000} defaultValue={defaults.kcal} />
+            <NumberField id="protein" label="단백질" unit="g" step={1} sliderMax={150} defaultValue={defaults.protein} />
             {defaults.note && <FieldDescription><T>{defaults.note}</T></FieldDescription>}
           </FieldGroup>
         </CardContent>
@@ -59,9 +61,9 @@ export function SearchForm({ defaults }: { defaults: SearchDefaults }) {
         </CardHeader>
         <CardContent>
           <FieldGroup>
-            <NumberField id="price" label="최대 가격" unit="원" step={500} defaultValue={defaults.price} />
+            <NumberField id="price" label="최대 가격" unit="원" step={500} sliderMax={30000} defaultValue={defaults.price} />
             <Field>
-              <NumberField id="distance" label="최대 거리" unit="m" step={100} defaultValue={defaults.distance} />
+              <NumberField id="distance" label="최대 거리" unit="m" step={100} sliderMax={5000} defaultValue={defaults.distance} />
               <LocationButton />
             </Field>
             <Field>
@@ -88,17 +90,27 @@ export function SearchForm({ defaults }: { defaults: SearchDefaults }) {
   );
 }
 
-function NumberField({ id, label, unit, step, defaultValue }: {
-  id: string; label: string; unit: string; step: number; defaultValue?: number;
+function NumberField({ id, label, unit, step, sliderMax, defaultValue }: {
+  id: string; label: string; unit: string; step: number; sliderMax: number; defaultValue?: number;
 }) {
+  const t = useT();
+  const [value, setValue] = useState(defaultValue?.toString() ?? "");
+  const sliderValue = Math.max(0, Math.min(sliderMax, Math.round(Number(value) / step) * step));
+
   return (
     <Field>
       <FieldLabel htmlFor={id}><T>{label}</T></FieldLabel>
       <InputGroup>
-        <InputGroupInput id={id} name={id} type="number" inputMode="numeric" min={0} step={step}
-          defaultValue={defaultValue} className="tabular-nums" />
+        <InputGroupInput id={id} name={id} type="number" inputMode="decimal" min={0} step="any"
+          value={value} onChange={(event) => setValue(event.target.value)} className="tabular-nums" />
         <InputGroupAddon align="inline-end"><InputGroupText><T>{unit}</T></InputGroupText></InputGroupAddon>
       </InputGroup>
+      <Slider className="py-2" min={0} max={sliderMax} step={step} value={sliderValue} thumbLabel={t(label)}
+        valueText={sliderValue === 0 ? t("미설정") : `${sliderValue} ${t(unit)}`}
+        onValueChange={(next) => {
+          const amount = Array.isArray(next) ? next[0] : next;
+          setValue(amount === 0 ? "" : String(amount));
+        }} />
     </Field>
   );
 }

@@ -3,10 +3,10 @@
 import { ArrowRight, CookingPot } from "lucide-react";
 import { useState } from "react";
 import { ButtonLink } from "@/components/button-link";
+import { PortionOptions } from "@/components/portion-options";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldGroup } from "@/components/ui/field";
-import { Slider } from "@/components/ui/slider";
+import { FieldGroup } from "@/components/ui/field";
 import { won } from "@/lib/menu";
 import type { ComponentOptions, RankedResult, Violation } from "@/lib/ranking";
 import { cn } from "@/lib/utils";
@@ -94,28 +94,10 @@ export default function MealCard({ rank, result, restaurantName, targetKcal, tar
 
           {comps.length > 0 && (
             <FieldGroup className="gap-4">
-              {comps.map((comp) => {
-                const index = picked[comp.componentId];
-                const level = comp.levels[index];
-                const name = level.componentName;
-                return (
-                  <Field key={comp.componentId} className="gap-2">
-                    <div className="flex items-center justify-between gap-2 text-sm">
-                      <span>{name}</span>
-                      <Badge variant="secondary"><T>{level.label}</T></Badge>
-                    </div>
-                    {/* a slider only makes sense with 2 or more levels (FR-29) */}
-                    {comp.levels.length > 1 && (
-                      <Slider min={0} max={comp.levels.length - 1} value={[index]}
-                        thumbLabel={name} valueText={level.label}
-                        onValueChange={(values) => {
-                          const value = Array.isArray(values) ? values[0] : values;
-                          setPicked((p) => ({ ...p, [comp.componentId]: value }));
-                        }} />
-                    )}
-                  </Field>
-                );
-              })}
+              {comps.map((comp) => (
+                <PortionOptions key={comp.componentId} name={comp.levels[0].componentName} levels={comp.levels}
+                  index={picked[comp.componentId]} onChange={(index) => setPicked((p) => ({ ...p, [comp.componentId]: index }))} />
+              ))}
             </FieldGroup>
           )}
         </CardContent>

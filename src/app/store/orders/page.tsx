@@ -27,7 +27,10 @@ async function StoreOrders({ searchParams }: Props) {
   const restaurant = selectOwnedRestaurant(account, (await searchParams).restaurant);
   if (!restaurant) notFound();
   const history = await loadOrders(eq(orders.restaurantId, restaurant.id));
-  const active = history.filter(({ status }) => status === "submitted" || status === "confirmed");
+  const awaitingApproval = history.filter(({ status }) => status === "submitted").sort((a, b) =>
+    (a.submittedAt ?? a.createdAt).getTime() - (b.submittedAt ?? b.createdAt).getTime(),
+  );
+  const active = [...awaitingApproval, ...history.filter(({ status }) => status === "confirmed")];
   const past = history.filter(({ status }) => status !== "submitted" && status !== "confirmed");
 
   return (

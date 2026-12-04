@@ -84,5 +84,7 @@ export function setBagQuantity(customerId: string, key: string, quantity: number
 
 export function finishBagCheckout(customerId: string, checkedOutId: string, declined: boolean) {
   const bag = parseBag(readBag(customerId));
-  if (bag?.requestId === checkedOutId) saveLines(customerId, declined ? bag.lines : []);
+  if (bag?.requestId !== checkedOutId) return false;
+  saveLines(customerId, declined ? bag.lines : []);
+  return true;
 }

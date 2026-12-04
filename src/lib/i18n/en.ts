@@ -318,6 +318,7 @@ export const EN: Record<string, string> = {
   "칼로리나 단백질 중 하나만 적어도 됩니다. 비슷한 메뉴까지 찾아 드립니다.": "Calories or protein alone is enough. Close matches are included too.",
   "조건": "Conditions",
   "비워 두면 제한하지 않습니다.": "Leave empty for no limit.",
+  "미설정": "Not set",
   "최대 가격": "Max price",
   "원": "KRW",
   "최대 거리": "Max distance",

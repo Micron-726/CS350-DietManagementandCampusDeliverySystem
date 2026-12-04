@@ -6,13 +6,12 @@ import { useState, type FormEvent } from "react";
 import { InputField } from "@/components/form-fields";
 import { NutritionValue } from "@/components/nutrition-value";
 import { ErrorMessage } from "@/components/page-ui";
+import { PortionOptions } from "@/components/portion-options";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldGroup } from "@/components/ui/field";
+import { FieldGroup } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
-import { Slider } from "@/components/ui/slider";
 import { maxBagQuantity } from "@/lib/bag";
 import { addToBag } from "@/lib/bag-storage";
 import { defaultLevel, menuTotals, showPrice, won, type MenuItem } from "@/lib/menu";
@@ -51,25 +50,10 @@ export function MenuOptions({ item, bagCustomerId }: { item: MenuItem; bagCustom
             <CardHeader><CardTitle><h2><T>재료 및 양 옵션</T></h2></CardTitle></CardHeader>
             <CardContent>
               <FieldGroup>
-                {components.map((component, index) => {
-                  const level = levels[index];
-                  return (
-                    <Field key={component.id}>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium">{component.name}</span>
-                        <Badge variant="secondary"><T>{level.label}</T></Badge>
-                      </div>
-                      {component.levels.length > 1 && (
-                        <Slider min={0} max={component.levels.length - 1} value={[portionIndex[component.id]]}
-                          thumbLabel={component.name} valueText={level.label} className="py-2"
-                          onValueChange={(values) => {
-                            const value = Array.isArray(values) ? values[0] : values;
-                            setPortionIndex((chosen) => ({ ...chosen, [component.id]: value }));
-                          }} />
-                      )}
-                    </Field>
-                  );
-                })}
+                {components.map((component) => (
+                  <PortionOptions key={component.id} name={component.name} levels={component.levels} index={portionIndex[component.id]}
+                    onChange={(index) => setPortionIndex((chosen) => ({ ...chosen, [component.id]: index }))} />
+                ))}
               </FieldGroup>
             </CardContent>
           </Card>

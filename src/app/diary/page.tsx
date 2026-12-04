@@ -46,20 +46,8 @@ async function Diary({ searchParams }: Pick<PageProps<"/diary">, "searchParams">
     <div key={date} className="flex flex-col gap-6">
       <DateNav date={date} today={today} />
       {error || !meals ? <ErrorMessage><T>식사 기록을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.</T></ErrorMessage> : (
-        <>
-          <DayDashboard date={date} today={today} goal={goal.data} firstGoalDate={firstGoal.data?.effective_from ?? null}
-            totals={dayTotals(meals.map((meal) => ({ kcal: meal.kcal, proteinG: meal.protein_g })))} />
-          <section aria-labelledby="meal-list" className="flex flex-col gap-3">
-            <h2 id="meal-list" className="text-xl font-bold tracking-tight"><T>기록한 식사</T></h2>
-            {meals.length ? (
-              <ul className="flex flex-col gap-3">
-                {meals.map((meal) => (
-                  <MealItem key={meal.id} meal={meal} today={today} orderLines={meal.order_item_id ? orderLines[meal.order_item_id] : undefined} />
-                ))}
-              </ul>
-            ) : <ContentEmpty icon={BookOpen} title={`${dayLabel(date)}에 기록한 식사가 없습니다.`} />}
-          </section>
-        </>
+        <DayDashboard date={date} today={today} goal={goal.data} firstGoalDate={firstGoal.data?.effective_from ?? null}
+          totals={dayTotals(meals.map((meal) => ({ kcal: meal.kcal, proteinG: meal.protein_g })))} />
       )}
       <Card>
         <CardHeader>
@@ -71,6 +59,18 @@ async function Diary({ searchParams }: Pick<PageProps<"/diary">, "searchParams">
             initial={{ name: "", date, time: timeInKorea(), mealType: "", kcal: "", proteinG: "" }} />
         </CardContent>
       </Card>
+      {!error && meals && (
+        <section aria-labelledby="meal-list" className="flex flex-col gap-3">
+          <h2 id="meal-list" className="text-xl font-bold tracking-tight"><T>기록한 식사</T></h2>
+          {meals.length ? (
+            <ul className="flex flex-col gap-3">
+              {meals.map((meal) => (
+                <MealItem key={meal.id} meal={meal} today={today} orderLines={meal.order_item_id ? orderLines[meal.order_item_id] : undefined} />
+              ))}
+            </ul>
+          ) : <ContentEmpty icon={BookOpen} title={`${dayLabel(date)}에 기록한 식사가 없습니다.`} />}
+        </section>
+      )}
     </div>
   );
 }

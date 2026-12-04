@@ -49,14 +49,14 @@ export async function loadFirstGoalDate(supabase: DietClient, userId: string) {
     .maybeSingle();
 }
 
-/** FR-38: one day's food log, in the order eaten. */
+/** FR-38: one day's food log, most recent meals first. */
 export async function loadMealsOn(supabase: DietClient, userId: string, date: string) {
   return supabase.from("meal_logs")
     .select(MEAL_COLUMNS)
     .eq("user_id", userId)
     .eq("log_date", date)
-    .order("eaten_at")
-    .order("created_at");
+    .order("eaten_at", { ascending: false })
+    .order("created_at", { ascending: false });
 }
 
 /** FR-16..18: every weight record, newest first. */

@@ -43,9 +43,9 @@ Sign in on `/login` with a shared-project account. Students can sign up on `/sig
    Leave calories or protein empty to see how unknown values are shown.
 3. **Weight.** 체중 → add a few records and check the line chart (FR-16..18).
 4. **Search.** On the home page, 남은 목표에 맞는 메뉴 → 이대로 찾기 searches with what is left of
-   today's goal. Or open 메뉴 찾기 and try the SRS example: 700 kcal, 30 g protein, ₩13,000
-   (FR-19..27). Move a portion slider on a result card: calories, protein and price update
-   (FR-28..31). 내 위치 사용 + a max distance limits by distance (IR-08).
+   today's goal. Or open 메뉴 찾기 and use the sliders or numeric inputs to try the SRS example:
+   700 kcal, 30 g protein, ₩13,000 (FR-19..27). Choose a portion on a result card to update its
+   calories, protein and price (FR-28..31). 내 위치 사용 + a max distance limits by distance (IR-08).
 5. **Order.** From a result (메뉴 보고 주문하기) or 교내 식당 → a store that accepts orders → pick a
    menu and portions → 장바구니 → 모의 주문하기. Try the 거절 payment result too (FR-32..36).
 
