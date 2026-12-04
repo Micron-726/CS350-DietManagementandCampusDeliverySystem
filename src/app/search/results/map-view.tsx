@@ -22,7 +22,7 @@ export default function MapView({
     if (!container.current || places.length === 0) return;
 
     // Activity keeps the map's DOM node and restarts this effect when the results are shown again.
-    const instance = map(container.current, { scrollWheelZoom: false });
+    const instance = map(container.current, { scrollWheelZoom: true, touchZoom: true });
     const markers = places.map(({ lat, lng, name }) => ({ lat, lng, name, color: "#2563eb" }));
     if (user) markers.push({ ...user, name: userLabel, color: "#dc2626" });
 

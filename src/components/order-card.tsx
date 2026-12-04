@@ -27,7 +27,7 @@ export function OrderCard({ order, children }: { order: OrderDetails; children?:
         <CardHeader>
           <CardTitle><h3>{order.restaurant.name}</h3></CardTitle>
           <CardDescription>{when(order.createdAt)}<T>{payment?.method === demoPaymentMethod ? " · 모의 주문" : ""}</T></CardDescription>
-          <CardAction><Badge variant={statusVariant}><T>{status}</T></Badge></CardAction>
+          <CardAction aria-live="polite"><Badge variant={statusVariant}><T>{status}</T></Badge></CardAction>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {order.providerOrderId && <p className="break-all text-muted-foreground"><T>{`주문 번호 ${order.providerOrderId}`}</T></p>}

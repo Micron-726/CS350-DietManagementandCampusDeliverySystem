@@ -1,11 +1,12 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, not } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { deliveries, orderEvents, orders, payments, restaurants } from "@/db/schema";
+import { deliveries, orders, payments, restaurants } from "@/db/schema";
 import { requireAccount } from "@/lib/auth";
-import { applyDemoOrderDecision } from "@/lib/demo-order";
+import { hasAutomaticDeliveryApproval } from "@/lib/automatic-delivery";
+import { applyDemoDeliveryTransition, applyDemoOrderDecision } from "@/lib/demo-order";
 import { isUuid } from "@/lib/menu";
 import { demoPaymentMethod, orderActions, type Transition } from "@/lib/order-status";
 
@@ -16,7 +17,7 @@ export async function updateOrder(orderId: string, _: string | null, form: FormD
 
   const changed = await db.transaction(async (tx) => {
     const [order] = await tx.select({ status: orders.status, fulfillment: orders.fulfillmentType }).from(orders).innerJoin(restaurants, eq(orders.restaurantId, restaurants.id))
-      .where(and(eq(orders.id, orderId), eq(restaurants.ownerId, account.id)))
+      .where(and(eq(orders.id, orderId), eq(restaurants.ownerId, account.id), not(hasAutomaticDeliveryApproval())))
       .for("update", { of: orders });
     if (!order) return false;
     const [delivery] = await tx.select().from(deliveries).where(eq(deliveries.orderId, orderId));
@@ -29,17 +30,7 @@ export async function updateOrder(orderId: string, _: string | null, form: FormD
       return true;
     }
 
-    const now = new Date();
-    const events: (typeof orderEvents.$inferInsert)[] = [];
-    const deliveryStatus = { dispatch: "in_transit", ready: "ready_for_pickup", complete: "delivered" } as const;
-    if (transition === "complete") {
-      await tx.update(orders).set({ status: "completed" }).where(eq(orders.id, orderId));
-      events.push({ orderId, kind: "order", status: "completed", source: "system" });
-    }
-    await tx.update(deliveries).set({ status: deliveryStatus[transition], deliveredAt: transition === "complete" ? now : null })
-      .where(eq(deliveries.orderId, orderId));
-    events.push({ orderId, kind: "delivery", status: deliveryStatus[transition], source: "system" });
-    await tx.insert(orderEvents).values(events);
+    await applyDemoDeliveryTransition(tx, orderId, transition);
     return true;
   });
 

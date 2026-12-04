@@ -341,6 +341,7 @@ export const EN: Record<string, string> = {
   "거리 초과": "Too far",
   "조건 충족": "Fits all limits",
   "정보 없음": "Unknown",
+  "기본 메뉴 대비": "Change from base menu",
   "영양 정보: 가게 제공": "Nutrition: from the store",
   "영양 정보: 추정값": "Nutrition: estimated",
   "메뉴 보고 주문하기": "View and order",

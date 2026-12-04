@@ -363,9 +363,10 @@ The function is not callable from supabase-js, so clients can't create store acc
 Sign in with a student account on `/login/student`, then open `/restaurants` and add meals to your bag.
 Review quantities and choose how to handle the demo order in `/bag`. One checkout creates an order per store.
 Manual waits for the store to accept or decline, and the student can cancel while it is waiting.
-Approve marks the order paid and preparing immediately. Deny declines the payment and leaves the bag available for retrying.
+Approve marks the order paid and preparing immediately, starts delivery after four seconds,
+and marks it delivered four seconds later. Deny declines the payment and keeps the bag available for retrying.
 In a separate browser session, sign in to `/login/store` as the matching store and use `/store/orders`
-to handle manual decisions or advance accepted orders through dispatch and delivery.
+to handle manual orders through acceptance, dispatch and delivery. Both order views refresh automatically.
 
 The local [별리달리 seed](supabase/seeds/byeolli-dalli.sql) contains the supplied menu and prices.
 Each estimate uses reference foods and assumed serving weights documented in that file. Items

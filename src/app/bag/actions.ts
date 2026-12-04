@@ -3,9 +3,11 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, inArray, like, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { db } from "@/db";
 import { deliveries, menuItems, orderEvents, orderItems, orders, payments, providers, restaurants } from "@/db/schema";
 import { requireAccount } from "@/lib/auth";
+import { automaticDeliverySource, runAutomaticDelivery } from "@/lib/automatic-delivery";
 import { decodeJson, parseBag, parseSelections } from "@/lib/bag";
 import { evaluateBag, loadBagMenus, quoteFor } from "@/lib/bag-data";
 import { demoOrderDecision } from "@/lib/demo-order";
@@ -13,7 +15,9 @@ import { demoPaymentMethod, isDemoOrderMode } from "@/lib/order-status";
 
 type NewOrder = typeof orders.$inferInsert & { id: string };
 type Receipt = { requestId: string; orderId: string; declined: boolean };
-export type CheckoutResponse = { error: string; staleQuote?: string } | Receipt | null;
+type CheckoutError = { error: string; staleQuote?: string };
+type CheckoutResult = CheckoutError | { receipt: Receipt; automaticDelivery?: { orderIds: string[]; confirmedAt: Date } };
+export type CheckoutResponse = CheckoutError | Receipt | null;
 
 export async function quoteBag(raw: string) {
   await requireAccount("customer");
@@ -36,13 +40,13 @@ export async function checkoutBag(_: CheckoutResponse, form: FormData): Promise<
   }
 
   const checkoutKey = `bag:${account.id}:${bag.requestId}`;
-  const result = await db.transaction(async (tx) => {
+  const result = await db.transaction<CheckoutResult>(async (tx) => {
     // A checkout creates all store orders in one transaction. A retry reads that same batch.
     await tx.execute(sql`select pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(${checkoutKey}, 0))`);
     const [existing] = await tx.select({ id: orders.id, submittedAt: orders.submittedAt }).from(orders)
       .where(and(eq(orders.userId, account.id), like(orders.idempotencyKey, `${checkoutKey}:%`)))
       .orderBy(asc(orders.id)).limit(1);
-    if (existing) return { requestId: bag.requestId, orderId: existing.id, declined: existing.submittedAt === null };
+    if (existing) return { receipt: { requestId: bag.requestId, orderId: existing.id, declined: existing.submittedAt === null } };
 
     const ids = [...new Set(bag.lines.map((line) => line.itemId))];
     await tx.select({ id: menuItems.id }).from(menuItems)
@@ -90,7 +94,7 @@ export async function checkoutBag(_: CheckoutResponse, form: FormData): Promise<
     }
     const groups = [...grouped.values()].map((group) => ({
       ...group,
-      approval: mode === "approve" ? demoOrderDecision(group.order.id, "accept", now) : null,
+      approval: mode === "approve" ? demoOrderDecision(group.order.id, "accept", now, automaticDeliverySource) : null,
     }));
     await tx.insert(orders).values(groups.map(({ order, approval }) => ({ ...order, ...approval?.order })));
     await tx.insert(orderItems).values(groups.flatMap(({ items }) => items));
@@ -107,12 +111,19 @@ export async function checkoutBag(_: CheckoutResponse, form: FormData): Promise<
       { orderId: order.id, kind: "payment", status: paymentStatus, source: "system" },
       { orderId: order.id, kind: "order", status, source: "system" },
     ]));
-    return { requestId: bag.requestId, orderId: groups.map(({ order }) => order.id).sort()[0], declined };
+    const orderIds = groups.map(({ order }) => order.id).sort();
+    return {
+      receipt: { requestId: bag.requestId, orderId: orderIds[0], declined },
+      automaticDelivery: mode === "approve" ? { orderIds, confirmedAt: now } : undefined,
+    };
   });
 
-  if ("orderId" in result) {
-    revalidatePath("/orders");
-    revalidatePath("/store/orders");
+  if ("error" in result) return result;
+  if (result.automaticDelivery) {
+    const { orderIds, confirmedAt } = result.automaticDelivery;
+    after(() => runAutomaticDelivery(orderIds, confirmedAt));
   }
-  return result;
+  revalidatePath("/orders");
+  revalidatePath("/store/orders");
+  return result.receipt;
 }
