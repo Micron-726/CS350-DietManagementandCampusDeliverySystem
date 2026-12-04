@@ -47,7 +47,7 @@ Sign in on `/login` with a shared-project account. Students can sign up on `/sig
    700 kcal, 30 g protein, ₩13,000 (FR-19..27). Choose a portion on a result card to update its
    calories, protein and price (FR-28..31). 내 위치 사용 + a max distance limits by distance (IR-08).
 5. **Order.** From a result (메뉴 보고 주문하기) or 교내 식당 → a store that accepts orders → pick a
-   menu and portions → 장바구니 → 모의 주문하기. Try the 거절 payment result too (FR-32..36).
+   menu and portions → 장바구니 → 모의 주문하기. Try Manual, Approve, or Deny (FR-32..36).
 
 **Store** (second browser → `/login` → 가게 로그인 with the account linked to that store)
 
@@ -361,10 +361,11 @@ The function is not callable from supabase-js, so clients can't create store acc
 ## Restaurant and order demo
 
 Sign in with a student account on `/login/student`, then open `/restaurants` and add meals to your bag.
-Review quantities and choose a simulated payment result in `/bag`. One checkout creates an order per store.
-From a separate browser session, sign in to
-`/login/store` as the matching store and use `/store/orders`. Accepted orders progress from
-preparing to dispatch and delivery. Payment approvals and declines are simulations.
+Review quantities and choose how to handle the demo order in `/bag`. One checkout creates an order per store.
+Manual waits for the store to accept or decline, and the student can cancel while it is waiting.
+Approve marks the order paid and preparing immediately. Deny declines the payment and leaves the bag available for retrying.
+In a separate browser session, sign in to `/login/store` as the matching store and use `/store/orders`
+to handle manual decisions or advance accepted orders through dispatch and delivery.
 
 The local [별리달리 seed](supabase/seeds/byeolli-dalli.sql) contains the supplied menu and prices.
 Each estimate uses reference foods and assumed serving weights documented in that file. Items

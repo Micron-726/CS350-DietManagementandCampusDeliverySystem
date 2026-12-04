@@ -8,7 +8,8 @@ import { deliveries, menuItems, orderEvents, orderItems, orders, payments, provi
 import { requireAccount } from "@/lib/auth";
 import { decodeJson, parseBag, parseSelections } from "@/lib/bag";
 import { evaluateBag, loadBagMenus, quoteFor } from "@/lib/bag-data";
-import { demoPaymentMethod } from "@/lib/order-status";
+import { demoOrderDecision } from "@/lib/demo-order";
+import { demoPaymentMethod, isDemoOrderMode } from "@/lib/order-status";
 
 type NewOrder = typeof orders.$inferInsert & { id: string };
 type Receipt = { requestId: string; orderId: string; declined: boolean };
@@ -27,11 +28,11 @@ export async function checkoutBag(_: CheckoutResponse, form: FormData): Promise<
   const bag = parseBag(form.get("bag"));
   const revision = form.get("revision");
   const address = form.get("address");
-  const payment = form.get("payment");
+  const mode = form.get("mode");
   if (!bag || typeof revision !== "string" || !/^[0-9a-f]{64}$/.test(revision) ||
       typeof address !== "string" || address.trim().length < 1 || address.trim().length > 100 ||
-      (payment !== "approve" && payment !== "decline")) {
-    return { error: "장바구니, 배달 위치와 결제 선택을 확인해 주세요." };
+      !isDemoOrderMode(mode)) {
+    return { error: "장바구니, 배달 위치와 주문 처리 방식을 확인해 주세요." };
   }
 
   const checkoutKey = `bag:${account.id}:${bag.requestId}`;
@@ -55,10 +56,11 @@ export async function checkoutBag(_: CheckoutResponse, form: FormData): Promise<
       return { error: "메뉴 정보가 변경되었습니다. 장바구니를 새로고침한 뒤 확인해 주세요.", staleQuote: revision };
     }
 
-    const declined = payment === "decline";
+    const declined = mode === "deny";
     const status = declined ? "failed" : "submitted";
     const paymentStatus: "failed" | "authorized" = declined ? "failed" : "authorized";
-    const submittedAt = declined ? null : new Date();
+    const now = new Date();
+    const submittedAt = declined ? null : now;
     const grouped = new Map<string, { order: NewOrder; items: (typeof orderItems.$inferInsert)[] }>();
     for (const [index, entry] of evaluated.entries()) {
       if (!entry.verified) return { error: "현재 주문할 수 없는 메뉴가 있습니다.", staleQuote: revision };
@@ -86,16 +88,22 @@ export async function checkoutBag(_: CheckoutResponse, form: FormData): Promise<
         kcal: totals.kcal.value, kcalSource: totals.kcal.source, proteinG: totals.protein.value, proteinSource: totals.protein.source, portions,
       });
     }
-    const groups = [...grouped.values()];
-    await tx.insert(orders).values(groups.map(({ order }) => order));
+    const groups = [...grouped.values()].map((group) => ({
+      ...group,
+      approval: mode === "approve" ? demoOrderDecision(group.order.id, "accept", now) : null,
+    }));
+    await tx.insert(orders).values(groups.map(({ order, approval }) => ({ ...order, ...approval?.order })));
     await tx.insert(orderItems).values(groups.flatMap(({ items }) => items));
-    await tx.insert(payments).values(groups.map(({ order }) => ({
+    await tx.insert(payments).values(groups.map(({ order, approval }) => ({
       orderId: order.id, amountKrw: order.totalPriceKrw, method: demoPaymentMethod, status: paymentStatus,
+      ...approval?.payment,
     })));
     if (!declined) {
-      await tx.insert(deliveries).values(groups.map(({ order }) => ({ orderId: order.id, addressLabel: address.trim() })));
+      await tx.insert(deliveries).values(groups.map(({ order, approval }) => ({
+        orderId: order.id, addressLabel: address.trim(), ...approval?.delivery,
+      })));
     }
-    await tx.insert(orderEvents).values(groups.flatMap(({ order }) => [
+    await tx.insert(orderEvents).values(groups.flatMap(({ order, approval }) => approval?.events ?? [
       { orderId: order.id, kind: "payment", status: paymentStatus, source: "system" },
       { orderId: order.id, kind: "order", status, source: "system" },
     ]));

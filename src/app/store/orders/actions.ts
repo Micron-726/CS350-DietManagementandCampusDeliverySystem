@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { deliveries, orderEvents, orders, payments, restaurants } from "@/db/schema";
 import { requireAccount } from "@/lib/auth";
+import { applyDemoOrderDecision } from "@/lib/demo-order";
 import { isUuid } from "@/lib/menu";
 import { demoPaymentMethod, orderActions, type Transition } from "@/lib/order-status";
 
@@ -22,20 +23,16 @@ export async function updateOrder(orderId: string, _: string | null, form: FormD
     const [payment] = await tx.select().from(payments).where(and(eq(payments.orderId, orderId), eq(payments.method, demoPaymentMethod)));
     if (!payment || !delivery || !orderActions(order.status, delivery.status, order.fulfillment).includes(transition)) return false;
 
+    if (transition === "accept" || transition === "reject") {
+      if (payment.status !== "authorized") return false;
+      await applyDemoOrderDecision(tx, orderId, payment.id, transition);
+      return true;
+    }
+
     const now = new Date();
     const events: (typeof orderEvents.$inferInsert)[] = [];
-    const deliveryStatus = { accept: "preparing", reject: "cancelled", dispatch: "in_transit", ready: "ready_for_pickup", complete: "delivered" } as const;
-    if (transition === "accept") {
-      if (payment.status !== "authorized") return false;
-      await tx.update(orders).set({ status: "confirmed", confirmedAt: now, providerOrderId: `DEMO-${orderId}` }).where(eq(orders.id, orderId));
-      await tx.update(payments).set({ status: "paid", paidAt: now }).where(eq(payments.id, payment.id));
-      events.push({ orderId, kind: "order", status: "confirmed", source: "system" }, { orderId, kind: "payment", status: "paid", source: "system" });
-    } else if (transition === "reject") {
-      if (payment.status !== "authorized") return false;
-      await tx.update(orders).set({ status: "failed", failureReason: "가게에서 주문을 거절했습니다." }).where(eq(orders.id, orderId));
-      await tx.update(payments).set({ status: "cancelled" }).where(eq(payments.id, payment.id));
-      events.push({ orderId, kind: "order", status: "failed", source: "system" }, { orderId, kind: "payment", status: "cancelled", source: "system" });
-    } else if (transition === "complete") {
+    const deliveryStatus = { dispatch: "in_transit", ready: "ready_for_pickup", complete: "delivered" } as const;
+    if (transition === "complete") {
       await tx.update(orders).set({ status: "completed" }).where(eq(orders.id, orderId));
       events.push({ orderId, kind: "order", status: "completed", source: "system" });
     }

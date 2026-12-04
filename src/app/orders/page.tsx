@@ -11,7 +11,9 @@ import { requireAccount } from "@/lib/auth";
 import { loadOrders } from "@/lib/order-data";
 import { dietClient } from "@/lib/diet/data";
 import { orderLogDates } from "@/lib/diet/order-data";
+import { canCancelDemoOrder } from "@/lib/order-status";
 import { T } from "@/components/i18n/t";
+import { CancelOrderForm } from "./cancel-order-form";
 
 export default function Page() {
   return (
@@ -35,6 +37,7 @@ async function CustomerOrders() {
       {history.map((order) => (
         <OrderCard key={order.id} order={order}>
           {logDates.has(order.id) && <AddOrderToLog orderId={order.id} loggedDate={logDates.get(order.id) ?? null} />}
+          {canCancelDemoOrder(order.status, order.payments[0], order.delivery) && <CancelOrderForm orderId={order.id} />}
         </OrderCard>
       ))}
     </section>

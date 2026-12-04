@@ -15,6 +15,7 @@ import { NativeSelectOption } from "@/components/ui/native-select";
 import { maxBagQuantity, selectionKey, type BagLine, type BagQuote, type QuotedLine } from "@/lib/bag";
 import { finishBagCheckout, setBagQuantity, useBag } from "@/lib/bag-storage";
 import { won } from "@/lib/menu";
+import { demoOrderModes, isDemoOrderMode, type DemoOrderMode } from "@/lib/order-status";
 import { checkoutBag, quoteBag } from "./actions";
 import { T } from "@/components/i18n/t";
 import { useT } from "@/components/i18n/use-lang";
@@ -27,7 +28,7 @@ export function BagCheckout({ customerId }: { customerId: string }) {
   const t = useT();
   const [response, submit, pending] = useActionState(checkoutBag, null);
   const [address, setAddress] = useState("");
-  const [paymentChoice, setPaymentChoice] = useState<{ requestId: string; value: string } | null>(null);
+  const [modeChoice, setModeChoice] = useState<{ requestId: string; value: DemoOrderMode } | null>(null);
   const [reload, setReload] = useState(0);
   const [priced, setPriced] = useState<{ selections: string; reload: number; quote: BagQuote | null } | null>(null);
   const selections = bag ? JSON.stringify(bag.lines.map(({ itemId, levelIds }) => ({ itemId, levelIds }))) : null;
@@ -76,7 +77,7 @@ export function BagCheckout({ customerId }: { customerId: string }) {
   }
   const error = response && "error" in response ? response : null;
   const declined = response && "orderId" in response && response.declined ? response : null;
-  const payment = paymentChoice?.requestId === bag.requestId ? paymentChoice.value : "approve";
+  const mode = modeChoice?.requestId === bag.requestId ? modeChoice.value : "manual";
   const stale = Boolean(error?.staleQuote && error.staleQuote === current?.quote?.revision);
   const canCheckout = Boolean(current?.quote?.revision) && !stale && !pending;
 
@@ -139,10 +140,14 @@ export function BagCheckout({ customerId }: { customerId: string }) {
               {groups.size > 1 && <p className="text-sm text-muted-foreground"><T>한 번에 결제하고 식당별로 주문을 접수합니다.</T></p>}
               <InputField label="배달 위치" name="address" required value={address} maxLength={100}
                 placeholder="예: N14 로비" onChange={(event) => setAddress(event.target.value)} />
-              <NativeSelectField label="모의 결제 결과" name="payment" value={payment}
-                onChange={(event) => setPaymentChoice({ requestId: bag.requestId, value: event.target.value })}>
-                <NativeSelectOption value="approve">승인</NativeSelectOption>
-                <NativeSelectOption value="decline">거절</NativeSelectOption>
+              <NativeSelectField label="모의 주문 처리 방식" name="mode" value={mode}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (isDemoOrderMode(value)) setModeChoice({ requestId: bag.requestId, value });
+                }}>
+                {Object.entries(demoOrderModes).map(([value, label]) => (
+                  <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>
+                ))}
               </NativeSelectField>
               {declined && <ErrorMessage><T>모의 결제가 거절되었습니다. 다시 시도할 수 있습니다.</T> <Link href={`/orders#${declined.orderId}`}><T>주문 내역</T></Link></ErrorMessage>}
               {error && (!error.staleQuote || stale) && <ErrorMessage>{error.error}</ErrorMessage>}

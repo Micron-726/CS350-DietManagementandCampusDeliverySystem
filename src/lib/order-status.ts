@@ -30,3 +30,23 @@ export function orderActions(status: OrderStatus, delivery: DeliveryStatus | nul
 }
 
 export const demoPaymentMethod = "demo";
+
+export const demoOrderModes = {
+  manual: "수동 처리",
+  approve: "자동 승인",
+  deny: "자동 거절",
+} as const;
+export type DemoOrderMode = keyof typeof demoOrderModes;
+
+export function isDemoOrderMode(value: unknown): value is DemoOrderMode {
+  return value === "manual" || value === "approve" || value === "deny";
+}
+
+export function canCancelDemoOrder(
+  status: OrderStatus,
+  payment: { method: string | null; status: PaymentStatus } | undefined,
+  delivery: { status: DeliveryStatus } | null | undefined,
+) {
+  return status === "submitted" && payment?.method === demoPaymentMethod &&
+    payment.status === "authorized" && delivery?.status === "pending";
+}
